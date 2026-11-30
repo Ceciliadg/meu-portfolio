@@ -9,37 +9,37 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 :root {
-  --bg: #f6f6f6;
-  --container: #ffffff;
-  --text: #6e6e6e;
-  --text-strong: #3e4a4d;
-  --links: #666666;
-  --links-hover: #87958f;
+  --bg: #e7e1d8;
+  --container: #f3efe8;
+  --text: #4e5456;
+  --text-strong: #273438;
+  --links: #48565a;
+  --links-hover: #72827c;
 
   --scrollbar: #506a70;
-  --scrollbar-bg: #ffffff;
+  --scrollbar-bg: #ebe5dc;
   --selection-text: #193e51;
-  --selection-bg: #f4eccd;
+  --selection-bg: #e5dec9;
 
   --post-title: #193e51;
-  --borders: #eaeaea;
+  --borders: #d8d1c5;
 
   --accent-1: #506a70;
-  --accent-2: #bdc1ae;
-  --accent-text: #ffffff;
-  --accent-soft: #f4f5f2;
+  --accent-2: #a9ae98;
+  --accent-text: #f3efe8;
+  --accent-soft: #eae4da;
 
-  --header-box: #eff0f1;
+  --header-box: #f3efe8;
   --header-text: #193e51;
-  --header-line: #bdc1ae;
+  --header-line: #b5baa5;
 
-  --nav-bar: #ebedee;
+  --nav-bar: #e2dcd1;
   --nav-bar-scrolled: #506a70;
-  --nav-links: #666666;
-  --nav-scrolled-links: #ffffff;
+  --nav-links: #48565a;
+  --nav-scrolled-links: #f3efe8;
 
-  --footer-text: #666666;
-  --main-shadow: 20px 20px 60px rgba(0, 0, 0, 0.12), -20px -20px 60px rgba(255, 255, 255, 0.05);
+  --footer-text: #566164;
+  --main-shadow: 16px 16px 48px rgba(45, 42, 38, 0.11), -12px -12px 36px rgba(255, 252, 247, 0.35);
 
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Source Sans Pro', 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -362,7 +362,7 @@ header.od-header {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 15%;
   display: block;
   border: 1px solid var(--borders);
   transition: filter 0.4s ease;
