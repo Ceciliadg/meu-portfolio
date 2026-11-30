@@ -623,28 +623,23 @@ header.od-header {
   text-align: left;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tags span,
 .tags a {
   font-size: 12px;
-  color: var(--links);
-  border-bottom: 1px solid transparent;
+  color: var(--post-title);
+  background: var(--accent-soft);
+  border: 1px solid var(--borders);
+  padding: 2px 10px;
   transition: 0.25s ease;
-}
-
-.tags span::before,
-.tags a::before {
-  content: '#';
-  color: var(--accent-2);
-  margin-right: 1px;
 }
 
 .tags a:hover,
 .tags span:hover {
   color: var(--accent-1);
-  border-bottom-color: var(--accent-2);
+  border-color: var(--accent-2);
 }
 
 /* ===== SUBHEADER / STATS BOXES (One Dream #updt / .subbox) ===== */
