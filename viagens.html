@@ -7,160 +7,230 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="fundo-gradiente"></div>
+  <main>
+    <!-- Header One Dream 3.0 -->
+    <header class="od-header">
+      <div class="headerbox">
+        <div class="maint">cecília duarte garcia</div>
+        <div class="subt">Travels &amp; Life Abroad</div>
+      </div>
+    </header>
 
-  <header class="topo">
-    <a href="index.html" class="logo">Cecília</a>
-    <nav>
-      <a href="index.html#about">About</a>
-      <a href="index.html#work">Work</a>
-      <a href="index.html#life">Life</a>
-      <a href="curriculo.html">Resume</a>
-      <a href="jogos.html">Games</a>
-      <a href="viagens.html" class="ativo">Travels</a>
-      <a href="index.html#contact">Contact</a>
-      <button id="tema" class="btn-tema" aria-label="Alternar tema claro/escuro">🌙</button>
+    <!-- Navigation Bar (#barz) -->
+    <nav id="barz">
+      <div class="barz">
+        <a href="index.html#about"><span data-hover="About">About</span></a>
+        <a href="index.html#work"><span data-hover="Work">Work</span></a>
+        <a href="index.html#life"><span data-hover="Life">Life</span></a>
+        <a href="curriculo.html"><span data-hover="Resume">Resume</span></a>
+        <a href="jogos.html"><span data-hover="Games">Games</span></a>
+        <a href="viagens.html" class="ativo"><span data-hover="Travels">Travels</span></a>
+        <a href="index.html#contact"><span data-hover="Contact">Contact</span></a>
+        <button id="tema" class="btn-tema" aria-label="Alternar tema claro/escuro">🌙</button>
+      </div>
     </nav>
-  </header>
 
-  <section class="secao">
-    <h2>Travels &amp; life abroad</h2>
-    <p class="secao-intro">Being an au pair and traveling shaped a lot of who I am. Here's a bit of that journey.</p>
-
-    <!-- Painel de estatísticas -->
-    <div class="stats">
-      <div class="stat">
-        <span class="stat-num">4</span>
-        <span class="stat-label">Countries visited</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">9</span>
-        <span class="stat-label">Months as au pair</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">7</span>
-        <span class="stat-label">Cities explored</span>
-      </div>
-    </div>
-
-    <!-- Globo 3D Retrô Interativo com países visitados marcados com coração -->
-    <div class="globo-painel">
-      <div>
-        <h3 class="cv-titulo">Places on my map</h3>
-        <p>
-          From growing up in <strong>Brazil</strong> and exploring neighboring
-          <strong>Uruguay</strong> to living for 9 months in the mountains of
-          <strong>Idaho, USA</strong> and visiting <strong>Budapest, Hungary</strong>,
-          each place left its mark on how I see the world.
-        </p>
-        <p style="margin-top: 0.7rem;">
-          Click a destination below or drag the globe to spin to the countries
-          marked with a heart:
-        </p>
-        <div class="globo-destinos">
-          <button type="button" class="btn-destino" data-lon="-51.2" data-lat="-25.0">
-            <span class="coracao-pin">♥</span> Brazil
-          </button>
-          <button type="button" class="btn-destino" data-lon="-105.0" data-lat="40.0">
-            <span class="coracao-pin">♥</span> USA
-          </button>
-          <button type="button" class="btn-destino" data-lon="-56.0" data-lat="-33.0">
-            <span class="coracao-pin">♥</span> Uruguay
-          </button>
-          <button type="button" class="btn-destino" data-lon="19.0" data-lat="47.5">
-            <span class="coracao-pin">♥</span> Budapest, Hungary
-          </button>
+    <div class="od-body">
+      <!-- Sidebar lateral One Dream 3.0 -->
+      <aside id="sidebar">
+        <div class="side">
+          <div class="simg-wrap">
+            <img src="fotos/perfil.jpg" alt="Cecília in front of Sun Valley, Idaho" class="simg" />
+          </div>
+          <div class="blogn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="meta">Cecília D. Garcia</span>
+          </div>
+          <div class="desc">
+            Being an au pair and traveling shaped a lot of who I am. Here's a bit of that journey across 4 countries and 7 cities.
+          </div>
+          <div class="tnav sidebox">
+            <a href="index.html">About &amp; Work</a>
+            <a href="curriculo.html">Resume</a>
+            <a href="jogos.html">Games</a>
+            <a href="viagens.html" class="ativo">Travels</a>
+            <a href="https://www.linkedin.com/in/ceciliadgarcia/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/Ceciliadg" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <div class="tinfo sidebox">
+            <span class="stat"><b>Countries</b> Brazil · USA · Uruguay · Hungary</span>
+            <span class="stat"><b>Au Pair</b> 9 Months · Ketchum, ID</span>
+            <span class="stat"><b>Favorite Spot</b> Sun Valley, Idaho</span>
+          </div>
         </div>
-      </div>
+      </aside>
 
-      <div class="globo-canvas-wrap">
-        <canvas id="globo-viagens" width="320" height="320" aria-label="Interactive 3D globe showing countries visited: Brazil, USA, Uruguay, and Hungary"></canvas>
-        <span class="globo-dica">Drag to rotate · Click a country tag to focus</span>
-      </div>
+      <!-- Coluna de Posts (#postmargin) -->
+      <section id="postmargin">
+        <!-- Mapa / Globo 3D Interativo + Subboxes de estatísticas One Dream -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Places on my map</span>
+            </div>
+            <span class="headt-badge">Interactive Globe</span>
+          </div>
+
+          <!-- Subheader stats estilo One Dream (.subbox / .sidet / .subcont) -->
+          <div class="od-stats">
+            <div class="subbox">
+              <div class="sidet"><span>4</span></div>
+              <div class="subcont">Countries visited</div>
+            </div>
+            <div class="subbox">
+              <div class="sidet"><span>9</span></div>
+              <div class="subcont">Months as au pair</div>
+            </div>
+            <div class="subbox">
+              <div class="sidet"><span>7</span></div>
+              <div class="subcont">Cities explored</div>
+            </div>
+          </div>
+
+          <div class="body text">
+            <div class="globo-grid">
+              <div>
+                <p>
+                  From growing up in <strong>Brazil</strong> and exploring neighboring
+                  <strong>Uruguay</strong> to living for 9 months in the mountains of
+                  <strong>Idaho, USA</strong> and visiting <strong>Budapest, Hungary</strong>,
+                  each place left its mark on how I see the world.
+                </p>
+                <p>
+                  Click a destination below or drag the globe to spin to the countries
+                  marked with a heart:
+                </p>
+                <div class="globo-destinos">
+                  <button type="button" class="btn-destino" data-lon="-51.2" data-lat="-25.0">
+                    <span class="coracao-pin">♥</span> Brazil
+                  </button>
+                  <button type="button" class="btn-destino" data-lon="-105.0" data-lat="40.0">
+                    <span class="coracao-pin">♥</span> USA
+                  </button>
+                  <button type="button" class="btn-destino" data-lon="-56.0" data-lat="-33.0">
+                    <span class="coracao-pin">♥</span> Uruguay
+                  </button>
+                  <button type="button" class="btn-destino" data-lon="19.0" data-lat="47.5">
+                    <span class="coracao-pin">♥</span> Budapest, Hungary
+                  </button>
+                </div>
+              </div>
+
+              <div class="globo-canvas-wrap">
+                <canvas id="globo-viagens" width="280" height="280" aria-label="Interactive 3D globe showing countries visited: Brazil, USA, Uruguay, and Hungary"></canvas>
+                <span class="globo-dica">Drag to rotate · Click a country tag to focus</span>
+              </div>
+            </div>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Travels · 01</div>
+            <div class="pright">4 Countries · 7 Cities</div>
+          </div>
+        </article>
+
+        <!-- Au pair experience & Quotes -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Au pair experience &amp; words that stayed with me</span>
+            </div>
+            <span class="headt-badge">Ketchum, Idaho</span>
+          </div>
+          <div class="body text">
+            <p>
+              I spent <strong>9 months as an au pair in Ketchum, Idaho (USA)</strong>, a
+              formative chapter that taught me independence, adaptability, and how much
+              there is to learn from living inside a different culture. Nearby
+              <strong>Sun Valley</strong> became one of my favorite places in the world.
+            </p>
+            <blockquote class="citacao">
+              "Happiness is only real when shared."
+            </blockquote>
+            <blockquote class="citacao">
+              "However difficult life may seem, there is always something that you can
+              do and succeed at."
+              <cite>Stephen Hawking</cite>
+            </blockquote>
+            <blockquote class="citacao">
+              "No matter how you feel, don't keep your feelings to yourself. Share them
+              with someone you love."
+              <cite>Todd Parr</cite>
+            </blockquote>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Travels · 02</div>
+            <div class="pright">Sun Valley, Idaho</div>
+          </div>
+        </article>
+
+        <!-- Places I've been (Photo Gallery) -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Places I've been</span>
+            </div>
+            <span class="headt-badge">Photoset</span>
+          </div>
+          <div class="body text">
+            <p style="margin-bottom: 12px;">
+              From home to across the world, a few of the places that stayed with me,
+              with <strong>Sun Valley</strong> at the top of the list.
+            </p>
+            <div class="galeria">
+              <figure>
+                <img src="fotos/lago-idaho.jpg" alt="Alpine lake surrounded by pine forest near Sun Valley, Idaho" loading="lazy" />
+                <figcaption>Lakes near Sun Valley, ID</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/ketchum.jpg" alt="Downtown Ketchum, Idaho in the fall" loading="lazy" />
+                <figcaption>Downtown Ketchum (fall)</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/ketchum-inverno.jpg" alt="Snowy street in Ketchum, Idaho in winter" loading="lazy" />
+                <figcaption>Ketchum, ID (winter)</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/hoquei.jpg" alt="Hockey sticks by a frozen pond in the mountains" loading="lazy" />
+                <figcaption>Pond hockey · Sun Valley</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/shoshone-falls.jpg" alt="Shoshone Falls waterfall with a rainbow, Twin Falls, Idaho" loading="lazy" />
+                <figcaption>Shoshone Falls, ID</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/snake-river.jpg" alt="Snake River Canyon with turquoise water, Twin Falls, Idaho" loading="lazy" />
+                <figcaption>Snake River Canyon, ID</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/jardim.jpg" alt="Rose garden at sunset" loading="lazy" />
+                <figcaption>Rose garden · Indiana</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/predio.jpg" alt="Historic red-brick building" loading="lazy" />
+                <figcaption>Historic architecture</figcaption>
+              </figure>
+              <figure>
+                <img src="fotos/estatua.jpg" alt="Bronze sculpture in a garden" loading="lazy" />
+                <figcaption>Bronze sculpture</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Travels · 03</div>
+            <div class="pright">Memories</div>
+          </div>
+        </article>
+      </section>
     </div>
 
-    <div class="texto">
-      <h3 class="cv-titulo">Au pair experience</h3>
-      <p>
-        I spent <strong>9 months as an au pair in Ketchum, Idaho (USA)</strong>, a
-        formative chapter that taught me independence, adaptability, and how much
-        there is to learn from living inside a different culture. Nearby
-        <strong>Sun Valley</strong> became one of my favorite places in the world.
-      </p>
-      <blockquote class="citacao">
-        "Happiness is only real when shared."
-      </blockquote>
-    </div>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Words that stayed with me</h3>
-      <blockquote class="citacao">
-        "However difficult life may seem, there is always something that you can
-        do and succeed at."
-        <cite>Stephen Hawking</cite>
-      </blockquote>
-      <blockquote class="citacao">
-        "No matter how you feel, don't keep your feelings to yourself. Share them
-        with someone you love."
-        <cite>Todd Parr</cite>
-      </blockquote>
-    </div>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Places I've been</h3>
-      <p>
-        From home to across the world, a few of the places that stayed with me,
-        with <strong>Sun Valley</strong> at the top of the list.
-      </p>
-    </div>
-
-    <div class="galeria">
-      <figure>
-        <img src="fotos/lago-idaho.jpg" alt="Alpine lake surrounded by pine forest near Sun Valley, Idaho" loading="lazy" />
-        <figcaption>Lakes near Sun Valley, Idaho</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/ketchum.jpg" alt="Downtown Ketchum, Idaho in the fall" loading="lazy" />
-        <figcaption>Downtown Ketchum, Idaho (fall)</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/ketchum-inverno.jpg" alt="Snowy street in Ketchum, Idaho in winter" loading="lazy" />
-        <figcaption>Ketchum, Idaho (winter)</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/hoquei.jpg" alt="Hockey sticks by a frozen pond in the mountains" loading="lazy" />
-        <figcaption>Pond hockey · Sun Valley, Idaho</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/shoshone-falls.jpg" alt="Shoshone Falls waterfall with a rainbow, Twin Falls, Idaho" loading="lazy" />
-        <figcaption>Shoshone Falls · Twin Falls, ID</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/snake-river.jpg" alt="Snake River Canyon with turquoise water, Twin Falls, Idaho" loading="lazy" />
-        <figcaption>Snake River Canyon · Twin Falls, ID</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/jardim.jpg" alt="Rose garden at sunset" loading="lazy" />
-        <figcaption>Rose garden at sunset · Indiana</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/predio.jpg" alt="Historic red-brick building" loading="lazy" />
-        <figcaption>Historic architecture</figcaption>
-      </figure>
-      <figure>
-        <img src="fotos/estatua.jpg" alt="Bronze sculpture in a garden" loading="lazy" />
-        <figcaption>Bronze sculpture</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <footer>
-    <p>Made with 💚 by Cecília Duarte Garcia · 2026</p>
-  </footer>
+    <footer>
+      Made with 💚 by Cecília Duarte Garcia · 2026
+    </footer>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js"></script>
@@ -172,7 +242,7 @@
       if (!canvas || !window.d3 || !window.topojson) return;
 
       const dpr = window.devicePixelRatio || 1;
-      const size = 310;
+      const size = 260;
       canvas.width = size * dpr;
       canvas.height = size * dpr;
       const ctx = canvas.getContext("2d");
@@ -186,7 +256,6 @@
       const path = d3.geoPath(projection, ctx);
       const graticule = d3.geoGraticule10();
 
-      // Códigos ISO numéricos dos países visitados: Brasil (076), EUA (840), Uruguai (858), Hungria (348)
       const visitadosIds = new Set(["076", "840", "858", "348", 76, 840, 858, 348]);
 
       const marcadores = [
@@ -203,32 +272,33 @@
       let posAnterior = null;
       let pausaAutoGiro = 0;
 
+      // Paleta do globo harmonizada com o tema One Dream 3.0 (#193e51, #506a70, #bdc1ae, #eff0f1)
       function coresTema() {
         const escuro = document.documentElement.getAttribute("data-theme") === "dark";
         return escuro
           ? {
-              oceano: "#1f2726",
-              grade: "rgba(168, 204, 200, 0.16)",
-              terra: "#2c3b39",
-              visitado: "#567d79",
-              borda: "rgba(168, 204, 200, 0.45)",
-              bordaGlobo: "#6d9692",
+              oceano: "#1a2226",
+              grade: "rgba(189, 193, 174, 0.14)",
+              terra: "#263238",
+              visitado: "#506a70",
+              borda: "rgba(189, 193, 174, 0.38)",
+              bordaGlobo: "#7b9ca3",
               sombra: "rgba(0, 0, 0, 0.35)",
-              coracao: "#ef8a8e",
-              coracaoBorda: "#1f2726",
-              texto: "#e6efe2"
+              coracao: "#bdc1ae",
+              coracaoBorda: "#12171a",
+              texto: "#e5eff2"
             }
           : {
-              oceano: "#f9eedd",
-              grade: "rgba(109, 150, 146, 0.22)",
-              terra: "#e6efe2",
-              visitado: "#7ea8a4",
-              borda: "rgba(78, 122, 119, 0.45)",
-              bordaGlobo: "#4e7a77",
-              sombra: "rgba(226, 198, 182, 0.75)",
-              coracao: "#d96b70",
+              oceano: "#eff0f1",
+              grade: "rgba(80, 106, 112, 0.18)",
+              terra: "#dfe2d8",
+              visitado: "#506a70",
+              borda: "rgba(25, 62, 81, 0.32)",
+              bordaGlobo: "#193e51",
+              sombra: "rgba(80, 106, 112, 0.16)",
+              coracao: "#193e51",
               coracaoBorda: "#ffffff",
-              texto: "#3b6360"
+              texto: "#193e51"
             };
       }
 
@@ -242,7 +312,7 @@
         ctx.closePath();
         ctx.fillStyle = corPreenchimento;
         ctx.fill();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
         ctx.strokeStyle = corBorda;
         ctx.stroke();
         ctx.restore();
@@ -252,52 +322,46 @@
         const c = coresTema();
         ctx.clearRect(0, 0, size, size);
 
-        // Sombra retrô suave do globo
         ctx.beginPath();
         ctx.arc(size / 2 + 4, size / 2 + 4, projection.scale(), 0, Math.PI * 2);
         ctx.fillStyle = c.sombra;
         ctx.fill();
 
-        // Oceano bege/escuro
         ctx.beginPath();
         path({ type: "Sphere" });
         ctx.fillStyle = c.oceano;
         ctx.fill();
 
-        // Linhas de grade retrô (meridianos e paralelos)
         ctx.beginPath();
         path(graticule);
         ctx.strokeStyle = c.grade;
-        ctx.lineWidth = 0.7;
+        ctx.lineWidth = 0.65;
         ctx.stroke();
 
-        // Países
         paises.forEach((pais) => {
           ctx.beginPath();
           path(pais);
           ctx.fillStyle = visitadosIds.has(pais.id) ? c.visitado : c.terra;
           ctx.fill();
           ctx.strokeStyle = c.borda;
-          ctx.lineWidth = 0.65;
+          ctx.lineWidth = 0.6;
           ctx.stroke();
         });
 
-        // Contorno externo do globo
         ctx.beginPath();
         path({ type: "Sphere" });
         ctx.strokeStyle = c.bordaGlobo;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // Corações nos países visitados (apenas se estiverem no lado visível do globo)
         const centroGlobo = [-rotacao[0], -rotacao[1]];
         marcadores.forEach((m) => {
           const distanciaAngular = d3.geoDistance(m.coords, centroGlobo);
           if (distanciaAngular < Math.PI / 2 - 0.05) {
             const p = projection(m.coords);
             if (p) {
-              desenharCoracao(p[0], p[1], 7.5, c.coracao, c.coracaoBorda);
-              ctx.font = "700 10.5px 'Share Tech Mono', monospace";
+              desenharCoracao(p[0], p[1], 7, c.coracao, c.coracaoBorda);
+              ctx.font = "700 10.5px 'Source Sans Pro', sans-serif";
               ctx.fillStyle = c.texto;
               ctx.textAlign = "center";
               ctx.fillText(m.nome, p[0], p[1] + 13);
@@ -323,7 +387,6 @@
         requestAnimationFrame(animar);
       }
 
-      // Interação de arrastar com mouse / toque
       canvas.addEventListener("pointerdown", (e) => {
         arrastando = true;
         alvoRotacao = null;
@@ -349,7 +412,6 @@
         arrastando = false;
       });
 
-      // Botões para focar diretamente em cada país visitado
       const botoes = document.querySelectorAll(".btn-destino");
       botoes.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -362,7 +424,6 @@
         });
       });
 
-      // Carrega o mapa-múndi (World Atlas 110m)
       fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
         .then((r) => r.json())
         .then((world) => {

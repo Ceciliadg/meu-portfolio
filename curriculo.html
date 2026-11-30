@@ -7,117 +7,203 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="fundo-gradiente"></div>
+  <main>
+    <!-- Header One Dream 3.0 -->
+    <header class="od-header">
+      <div class="headerbox">
+        <div class="maint">cecília duarte garcia</div>
+        <div class="subt">Resume · Technical Support Engineer</div>
+      </div>
+    </header>
 
-  <header class="topo">
-    <a href="index.html" class="logo">Cecília</a>
-    <nav>
-      <a href="index.html#about">About</a>
-      <a href="index.html#work">Work</a>
-      <a href="index.html#life">Life</a>
-      <a href="curriculo.html" class="ativo">Resume</a>
-      <a href="jogos.html">Games</a>
-      <a href="viagens.html">Travels</a>
-      <a href="index.html#contact">Contact</a>
-      <button id="tema" class="btn-tema" aria-label="Alternar tema claro/escuro">🌙</button>
+    <!-- Navigation Bar (#barz) -->
+    <nav id="barz">
+      <div class="barz">
+        <a href="index.html#about"><span data-hover="About">About</span></a>
+        <a href="index.html#work"><span data-hover="Work">Work</span></a>
+        <a href="index.html#life"><span data-hover="Life">Life</span></a>
+        <a href="curriculo.html" class="ativo"><span data-hover="Resume">Resume</span></a>
+        <a href="jogos.html"><span data-hover="Games">Games</span></a>
+        <a href="viagens.html"><span data-hover="Travels">Travels</span></a>
+        <a href="index.html#contact"><span data-hover="Contact">Contact</span></a>
+        <button id="tema" class="btn-tema" aria-label="Alternar tema claro/escuro">🌙</button>
+      </div>
     </nav>
-  </header>
 
-  <section class="secao cv">
-    <h2>Resume</h2>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Summary</h3>
-      <p>
-        Technical Support Engineer with experience supporting global enterprise
-        customers across complex SaaS environments. Combines hands-on technical
-        troubleshooting and software development knowledge with strong customer
-        communication and cross-functional collaboration. Skilled in independently
-        investigating complex issues, working with REST APIs, SQL, and system
-        integrations, and partnering with Product and Engineering to resolve
-        technical blockers, improve product adoption, and deliver reliable customer
-        outcomes.
-      </p>
-    </div>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Skills</h3>
-      <div class="chips">
-        <span class="chip">Enterprise Technical Support</span>
-        <span class="chip">Customer Success</span>
-        <span class="chip">Technical Troubleshooting</span>
-        <span class="chip">Knowledge Management</span>
-        <span class="chip">Privacy &amp; Compliance</span>
-        <span class="chip">Cross-functional Collaboration</span>
-        <span class="chip">Process Improvement</span>
-        <span class="chip">Stakeholder Management</span>
-        <span class="chip">Documentation Management</span>
-        <span class="chip">Technical Documentation</span>
-        <span class="chip">AI Productivity Tools</span>
-        <span class="chip">Project Coordination</span>
-      </div>
-
-      <h3 class="cv-titulo">Technical skills</h3>
-      <p><strong>Enterprise SaaS:</strong> SAP Ariba · Salesforce CRM · Azure DevOps · Jira · SharePoint · DocuSign</p>
-      <p><strong>Technical:</strong> REST APIs · API Troubleshooting · System Integration · Oracle SQL · Workflow Automation · Knowledge-Centered Service (KCS)</p>
-      <p><strong>Development:</strong> Java · Spring Boot · Angular · TypeScript · Node.js · Git/GitHub</p>
-    </div>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Education</h3>
-      <p><strong>Degree in Computer Science and Robotics</strong>, UFRGS · 2025</p>
-      <p><strong>Master's Degree in Cybersecurity</strong>, UFRGS · In progress</p>
-
-      <h3 class="cv-titulo">Languages</h3>
-      <p>Portuguese: Native &nbsp;•&nbsp; English: Fluent &nbsp;•&nbsp; Spanish: Intermediate &nbsp;•&nbsp; Italian: Beginner (currently learning)</p>
-    </div>
-
-    <div class="texto">
-      <h3 class="cv-titulo">Experience</h3>
-
-      <div class="exp">
-        <div class="exp-cabecalho">
-          <h4>Technical Support Engineer</h4>
-          <span class="exp-data">Jul 2023 – Present</span>
+    <div class="od-body">
+      <!-- Sidebar lateral One Dream 3.0 -->
+      <aside id="sidebar">
+        <div class="side">
+          <div class="simg-wrap">
+            <img src="fotos/perfil.jpg" alt="Cecília in front of Sun Valley, Idaho" class="simg" />
+          </div>
+          <div class="blogn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="meta">Cecília D. Garcia</span>
+          </div>
+          <div class="desc">
+            4+ years supporting enterprise SaaS customers globally, bridging Engineering, Product, Security, and Legal with a background in software development and cybersecurity.
+          </div>
+          <div class="tnav sidebox">
+            <a href="index.html">About &amp; Work</a>
+            <a href="curriculo.html" class="ativo">Resume</a>
+            <a href="jogos.html">Games</a>
+            <a href="viagens.html">Travels</a>
+            <a href="https://www.linkedin.com/in/ceciliadgarcia/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/Ceciliadg" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <div class="tinfo sidebox">
+            <span class="stat"><b>Role</b> Technical Support Engineer</span>
+            <span class="stat"><b>Degree</b> CS &amp; Robotics · UFRGS</span>
+            <span class="stat"><b>Master's</b> Cybersecurity · UFRGS</span>
+            <span class="stat"><b>Location</b> Porto Alegre, Brazil</span>
+          </div>
         </div>
-        <p class="exp-empresa">SAP · Global</p>
-        <ul>
-          <li>Support global enterprise customers across complex SaaS environments, taking ownership of technical issues and guiding customers through investigation and resolution with clear, proactive communication.</li>
-          <li>Independently investigate customer-reported issues by reproducing defects, analyzing technical evidence, validating expected versus actual product behavior, and identifying potential root causes before engaging Engineering when necessary.</li>
-          <li>Deliver live, hands-on troubleshooting through Expert Chat sessions, helping enterprise customers overcome technical blockers and restore expected system functionality.</li>
-          <li>Manage multiple concurrent customer cases, prioritizing by business impact, urgency, and SLA commitments while maintaining transparent communication throughout the resolution process.</li>
-          <li>Collaborate cross-functionally with Product, Engineering, Security, Customer Success, and Legal to coordinate escalations, assess customer impact, and drive issues toward resolution.</li>
-          <li>Translate complex technical findings into clear, actionable guidance for technical and non-technical stakeholders, while creating and maintaining knowledge base articles to improve knowledge sharing and support consistency.</li>
-          <li>Apply AI-assisted documentation workflows and continuous process improvements to streamline documentation and strengthen knowledge quality and operational efficiency.</li>
-        </ul>
-      </div>
+      </aside>
 
-      <div class="exp">
-        <div class="exp-cabecalho">
-          <h4>Product Solution Specialist</h4>
-          <span class="exp-data">Jul 2022 – Jul 2023</span>
-        </div>
-        <p class="exp-empresa">AGCO · Global</p>
-        <ul>
-          <li>Acted as a liaison between business stakeholders and development teams, translating requirements into actionable tasks and ensuring smooth handoffs.</li>
-          <li>Developed and maintained enterprise applications, modernizing legacy solutions by migrating backend components from C# to Java and supporting frontend development with Angular and TypeScript.</li>
-          <li>Coordinated development handoffs by refining requirements and managing work items.</li>
-          <li>Supported Agile delivery by facilitating Scrum ceremonies, tracking sprint progress, and helping remove blockers.</li>
-          <li>Investigated software defects and managed bugs/incidents using Azure DevOps and Jira.</li>
-          <li>Performed technical administration in Data Center (DC) environments, including email configuration and authentication troubleshooting.</li>
-          <li>Collaborated with cross-functional teams to deliver technical solutions and improve customer experience.</li>
-        </ul>
-      </div>
+      <!-- Coluna de Posts (#postmargin) -->
+      <section id="postmargin">
+        <!-- Summary -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Summary</span>
+            </div>
+            <span class="headt-badge">Overview</span>
+          </div>
+          <div class="body text">
+            <p>
+              Technical Support Engineer with experience supporting global enterprise
+              customers across complex SaaS environments. Combines hands-on technical
+              troubleshooting and software development knowledge with strong customer
+              communication and cross-functional collaboration. Skilled in independently
+              investigating complex issues, working with REST APIs, SQL, and system
+              integrations, and partnering with Product and Engineering to resolve
+              technical blockers, improve product adoption, and deliver reliable customer
+              outcomes.
+            </p>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Resume · 01</div>
+            <div class="pright">Professional Summary</div>
+          </div>
+        </article>
+
+        <!-- Skills & Technical Skills -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Skills &amp; Technical Stack</span>
+            </div>
+            <span class="headt-badge">Capabilities</span>
+          </div>
+          <div class="body text">
+            <div class="chips" style="margin-top: 0;">
+              <span class="chip">Enterprise Technical Support</span>
+              <span class="chip">Customer Success</span>
+              <span class="chip">Technical Troubleshooting</span>
+              <span class="chip">Knowledge Management</span>
+              <span class="chip">Privacy &amp; Compliance</span>
+              <span class="chip">Cross-functional Collaboration</span>
+              <span class="chip">Process Improvement</span>
+              <span class="chip">Stakeholder Management</span>
+              <span class="chip">Documentation Management</span>
+              <span class="chip">Technical Documentation</span>
+              <span class="chip">AI Productivity Tools</span>
+              <span class="chip">Project Coordination</span>
+            </div>
+
+            <h3 class="cv-subtitulo">Technical skills</h3>
+            <p><strong>Enterprise SaaS:</strong> SAP Ariba · Salesforce CRM · Azure DevOps · Jira · SharePoint · DocuSign</p>
+            <p><strong>Technical:</strong> REST APIs · API Troubleshooting · System Integration · Oracle SQL · Workflow Automation · Knowledge-Centered Service (KCS)</p>
+            <p><strong>Development:</strong> Java · Spring Boot · Angular · TypeScript · Node.js · Git/GitHub</p>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Resume · 02</div>
+            <div class="pright">Core Competencies</div>
+          </div>
+        </article>
+
+        <!-- Education & Languages -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Education &amp; Languages</span>
+            </div>
+            <span class="headt-badge">Academic</span>
+          </div>
+          <div class="body text">
+            <p><strong>Degree in Computer Science and Robotics</strong>, UFRGS · 2025</p>
+            <p><strong>Master's Degree in Cybersecurity</strong>, UFRGS · In progress</p>
+
+            <h3 class="cv-subtitulo">Languages</h3>
+            <p>Portuguese: Native &nbsp;•&nbsp; English: Fluent &nbsp;•&nbsp; Spanish: Intermediate &nbsp;•&nbsp; Italian: Beginner (currently learning)</p>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Resume · 03</div>
+            <div class="pright">UFRGS · Multilingual</div>
+          </div>
+        </article>
+
+        <!-- Experience -->
+        <article class="posts">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Experience</span>
+            </div>
+            <span class="headt-badge">Career</span>
+          </div>
+          <div class="body text">
+            <div class="exp">
+              <div class="exp-cabecalho">
+                <h4>Technical Support Engineer</h4>
+                <span class="exp-data">Jul 2023 – Present</span>
+              </div>
+              <p class="exp-empresa">SAP · Global</p>
+              <ul>
+                <li>Support global enterprise customers across complex SaaS environments, taking ownership of technical issues and guiding customers through investigation and resolution with clear, proactive communication.</li>
+                <li>Independently investigate customer-reported issues by reproducing defects, analyzing technical evidence, validating expected versus actual product behavior, and identifying potential root causes before engaging Engineering when necessary.</li>
+                <li>Deliver live, hands-on troubleshooting through Expert Chat sessions, helping enterprise customers overcome technical blockers and restore expected system functionality.</li>
+                <li>Manage multiple concurrent customer cases, prioritizing by business impact, urgency, and SLA commitments while maintaining transparent communication throughout the resolution process.</li>
+                <li>Collaborate cross-functionally with Product, Engineering, Security, Customer Success, and Legal to coordinate escalations, assess customer impact, and drive issues toward resolution.</li>
+                <li>Translate complex technical findings into clear, actionable guidance for technical and non-technical stakeholders, while creating and maintaining knowledge base articles to improve knowledge sharing and support consistency.</li>
+                <li>Apply AI-assisted documentation workflows and continuous process improvements to streamline documentation and strengthen knowledge quality and operational efficiency.</li>
+              </ul>
+            </div>
+
+            <div class="exp">
+              <div class="exp-cabecalho">
+                <h4>Product Solution Specialist</h4>
+                <span class="exp-data">Jul 2022 – Jul 2023</span>
+              </div>
+              <p class="exp-empresa">AGCO · Global</p>
+              <ul>
+                <li>Acted as a liaison between business stakeholders and development teams, translating requirements into actionable tasks and ensuring smooth handoffs.</li>
+                <li>Developed and maintained enterprise applications, modernizing legacy solutions by migrating backend components from C# to Java and supporting frontend development with Angular and TypeScript.</li>
+                <li>Coordinated development handoffs by refining requirements and managing work items.</li>
+                <li>Supported Agile delivery by facilitating Scrum ceremonies, tracking sprint progress, and helping remove blockers.</li>
+                <li>Investigated software defects and managed bugs/incidents using Azure DevOps and Jira.</li>
+                <li>Performed technical administration in Data Center (DC) environments, including email configuration and authentication troubleshooting.</li>
+                <li>Collaborated with cross-functional teams to deliver technical solutions and improve customer experience.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="permalink">
+            <div class="pleft">Resume · 04</div>
+            <div class="pright">SAP · AGCO</div>
+          </div>
+        </article>
+      </section>
     </div>
-  </section>
 
-  <footer>
-    <p>Made with 💚 by Cecília Duarte Garcia · 2026</p>
-  </footer>
+    <footer>
+      Made with 💚 by Cecília Duarte Garcia · 2026
+    </footer>
+  </main>
 
   <script src="script.js"></script>
 </body>

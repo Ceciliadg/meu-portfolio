@@ -1,7 +1,6 @@
-// ===== Alternar tema claro/escuro =====
+// ===== Alternar tema claro/escuro (One Dream 3.0) =====
 const botaoTema = document.getElementById("tema");
 
-// Aplica o tema salvo (padrão: paleta original clara do Pixelution)
 function aplicarTema(tema) {
   if (tema === "dark") {
     document.documentElement.setAttribute("data-theme", "dark");
@@ -12,9 +11,7 @@ function aplicarTema(tema) {
   }
 }
 
-// Limpa o tema antigo para garantir que a paleta original do Pixelution apareça
-localStorage.removeItem("tema");
-const temaSalvo = localStorage.getItem("tema_pixelution");
+const temaSalvo = localStorage.getItem("tema_onedream");
 aplicarTema(temaSalvo || "light");
 
 if (botaoTema) {
@@ -23,37 +20,36 @@ if (botaoTema) {
       document.documentElement.getAttribute("data-theme") === "dark";
     const novo = escuroAgora ? "light" : "dark";
     aplicarTema(novo);
-    localStorage.setItem("tema_pixelution", novo);
+    localStorage.setItem("tema_onedream", novo);
   });
 }
+
+// ===== Barra de navegação One Dream (#barz) muda de cor ao rolar (.stick) =====
+const barz = document.querySelector(".barz");
+const headerEl = document.querySelector(".od-header");
+
+function atualizarNavbar() {
+  if (!barz) return;
+  const limite = headerEl ? headerEl.offsetHeight + 40 : 100;
+  if (window.scrollY > limite) {
+    barz.classList.add("stick");
+  } else {
+    barz.classList.remove("stick");
+  }
+}
+
+window.addEventListener("scroll", atualizarNavbar, { passive: true });
+atualizarNavbar();
 
 // ===== Rolagem suave ao clicar nos links internos =====
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (e) => {
-    const alvo = document.querySelector(link.getAttribute("href"));
+    const href = link.getAttribute("href");
+    if (!href || href === "#") return;
+    const alvo = document.querySelector(href);
     if (alvo) {
       e.preventDefault();
       alvo.scrollIntoView({ behavior: "smooth" });
     }
   });
-});
-
-// ===== Aparecer suavemente ao rolar =====
-const aparecer = new IntersectionObserver(
-  (entradas) => {
-    entradas.forEach((entrada) => {
-      if (entrada.isIntersecting) {
-        entrada.target.style.opacity = "1";
-        entrada.target.style.transform = "translateY(0)";
-      }
-    });
-  },
-  { threshold: 0.08 }
-);
-
-document.querySelectorAll(".secao").forEach((secao) => {
-  secao.style.opacity = "0";
-  secao.style.transform = "translateY(20px)";
-  secao.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-  aparecer.observe(secao);
 });
