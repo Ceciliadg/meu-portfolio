@@ -468,10 +468,13 @@ header.od-header {
 
 .posts {
   width: 100%;
-  border-top: 1px solid var(--borders);
   border-bottom: 1px solid var(--borders);
   background: var(--container);
   animation: fadein 0.8s ease;
+}
+
+.posts:last-child {
+  border-bottom: none;
 }
 
 /* Cabeçalho do Post (.headt) */
