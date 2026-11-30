@@ -589,6 +589,101 @@ header.od-header {
   text-align: justify;
 }
 
+/* ===== P1 INCIDENT PLAYBOOK (Timeline + Diagnostic Tabs + Code) ===== */
+.p1-steps {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.p1-steps > li {
+  position: relative;
+  padding-left: 16px;
+  border-left: 2px solid var(--borders);
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.p1-step-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--post-title);
+  margin-bottom: 4px;
+}
+
+.p1-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.p1-tab {
+  padding: 4px 12px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--links);
+  background: var(--accent-soft);
+  border: 1px solid var(--borders);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.p1-tab:hover {
+  color: var(--post-title);
+  border-color: var(--accent-2);
+}
+
+.p1-tab.ativo {
+  background: var(--accent-1);
+  color: var(--accent-text);
+  border-color: var(--accent-1);
+}
+
+.p1-panel {
+  display: none;
+  margin-top: 6px;
+}
+
+.p1-panel.ativo {
+  display: block;
+}
+
+.p1-code {
+  margin: 6px 0 8px;
+  padding: 11px 14px;
+  background: #1d262a;
+  color: #dce6e8;
+  border: 1px solid var(--borders);
+  font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  text-align: left;
+  hyphens: none;
+  white-space: pre;
+}
+
+[data-theme="dark"] .p1-code {
+  background: #111619;
+  border-color: #2a353b;
+}
+
+.p1-note {
+  font-size: 13px;
+  color: var(--text);
+  margin-top: 4px;
+}
+
 /* Barra inferior Permalink com linha em gradiente (Assinatura One Dream 3.0) */
 .permalink {
   display: flex;
