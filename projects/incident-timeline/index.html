@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incident Timeline Generator · Cecília Duarte Garcia</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; padding: 2rem; }
+    header { max-width: 860px; margin: 0 auto 2rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    header h1 { font-size: 1.5rem; font-weight: 600; color: #f8fafc; }
+    header p { margin-top: 0.4rem; font-size: 0.9rem; color: #94a3b8; }
+    .back-link { font-size: 0.82rem; color: #94a3b8; text-decoration: none; border: 1px solid #2d3748; padding: 0.4rem 0.85rem; border-radius: 6px; transition: all 0.15s; }
+    .back-link:hover { color: #f8fafc; border-color: #4f8ef7; }
+    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+    textarea { width: 100%; height: 220px; background: #1e2330; border: 1px solid #2d3748; border-radius: 8px; color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 0.82rem; padding: 1rem; resize: vertical; outline: none; transition: border-color 0.2s; }
+    textarea:focus { border-color: #4f8ef7; }
+    textarea::placeholder { color: #4a5568; }
+    .controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    button { padding: 0.6rem 1.4rem; border-radius: 6px; font-size: 0.88rem; font-weight: 500; cursor: pointer; border: none; transition: background 0.15s; }
+    .btn-primary { background: #4f8ef7; color: #fff; }
+    .btn-primary:hover { background: #3b7de8; }
+    .btn-secondary { background: #2d3748; color: #cbd5e0; }
+    .btn-secondary:hover { background: #374151; }
+    .stats { font-size: 0.82rem; color: #64748b; margin-left: auto; }
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-empty { text-align: center; padding: 3rem; color: #4a5568; font-size: 0.9rem; border: 1px dashed #2d3748; border-radius: 8px; }
+    .timeline-item { display: flex; gap: 1rem; position: relative; padding-bottom: 1.2rem; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-left { display: flex; flex-direction: column; align-items: flex-end; width: 155px; flex-shrink: 0; }
+    .timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: #4f8ef7; margin-top: 4px; flex-shrink: 0; position: relative; z-index: 1; }
+    .timeline-item.level-error .timeline-dot { background: #f56565; }
+    .timeline-item.level-warn .timeline-dot { background: #ed8936; }
+    .timeline-item.level-info .timeline-dot { background: #4f8ef7; }
+    .timeline-item.level-debug .timeline-dot { background: #718096; }
+    .timeline-line { width: 1px; flex: 1; background: #2d3748; margin-top: 4px; }
+    .timeline-item:last-child .timeline-line { display: none; }
+    .timeline-time { font-size: 0.75rem; font-family: 'Courier New', monospace; color: #718096; white-space: nowrap; margin-top: 2px; text-align: right; }
+    .timeline-body { flex: 1; background: #1e2330; border: 1px solid #2d3748; border-radius: 6px; padding: 0.6rem 0.9rem; min-width: 0; }
+    .timeline-item.level-error .timeline-body { border-left: 3px solid #f56565; }
+    .timeline-item.level-warn .timeline-body { border-left: 3px solid #ed8936; }
+    .timeline-item.level-info .timeline-body { border-left: 3px solid #4f8ef7; }
+    .timeline-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 0.1rem 0.4rem; border-radius: 3px; margin-right: 0.5rem; vertical-align: middle; }
+    .badge-error { background: #7f1d1d; color: #fca5a5; }
+    .badge-warn { background: #78350f; color: #fcd34d; }
+    .badge-info { background: #1e3a5f; color: #93c5fd; }
+    .badge-debug { background: #1f2937; color: #9ca3af; }
+    .badge-other { background: #1f2937; color: #9ca3af; }
+    .timeline-message { font-family: 'Courier New', monospace; font-size: 0.82rem; color: #cbd5e0; word-break: break-word; }
+    .delta { font-size: 0.72rem; color: #64748b; margin-top: 0.25rem; }
+    .delta.notable { color: #ed8936; font-weight: 600; }
+    @media (max-width: 640px) {
+      body { padding: 1.2rem; }
+      .timeline-left { width: 92px; }
+      .timeline-time { white-space: normal; font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Incident Timeline Generator</h1>
+    <p>Paste raw logs below. Timestamps are detected automatically and events are sorted into a clean chronological timeline.</p>
+  </div>
+  <a href="../../portfolio.html" class="back-link">← Back to Portfolio</a>
+</header>
+<div class="container">
+  <textarea id="logInput" placeholder="Paste your logs here...
+
+Example:
+2026-03-15T14:31:58Z INFO  [api-gateway] Deployment v2.14.0 rollout completed
+[2026-03-15T14:32:44Z] WARN  [db-pool] Active connections reached 92/100
+2026-03-15 14:32:03Z ERROR [checkout-svc] Upstream timeout calling payment-service (5000ms)
+2026-03-15T14:33:25Z FATAL [payment-service] Unhandled exception: ConnectionPoolExhaustedException"></textarea>
+  <div class="controls">
+    <button class="btn-primary" onclick="generate()">Generate Timeline</button>
+    <button class="btn-secondary" onclick="loadSample()">Load Sample Logs</button>
+    <button class="btn-secondary" onclick="clearAll()">Clear</button>
+    <span class="stats" id="stats"></span>
+  </div>
+  <div class="timeline" id="timeline">
+    <div class="timeline-empty">Paste logs above (or click Load Sample Logs) and click Generate Timeline</div>
+  </div>
+</div>
+<script>
+  const SAMPLE_LOGS = [
+    "[2026-03-15T14:32:49Z] ERROR [api-gateway] HTTP 503 Service Unavailable on POST /api/v2/invoices (142 requests failed)",
+    "2026-03-15T14:31:12Z INFO  [deploy-bot] Release v4.8.2 deployed to prod-us-east",
+    "2026-03-15 14:32:04 UTC WARN  [hikari-pool] Connection pool saturation at 94% (94/100 active)",
+    "[2026-03-15T14:32:09Z] WARN  [payment-client] Retry attempt 1/3 after socket timeout (3000ms)",
+    "2026-03-15T14:33:31Z FATAL [billing-worker] Unhandled SQLTransientConnectionException: HikariPool-1 - Connection is not available",
+    "2026-03-15T14:34:10Z INFO  [sre-automation] Rolled back prod-us-east to v4.8.1; pool recovery initiated"
+  ].join("\n");
+
+  const TIMESTAMP_PATTERNS = [
+    /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
+    /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
+    /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
+    /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
+    /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
+    /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
+  ];
+
+  const LEVEL_PATTERNS = {
+    error: /\b(error|err|fatal|critical|crit|exception|fail(?:ed)?|severe|50[0-9])\b/i,
+    warn: /\b(warn(?:ing)?|caution|retry|saturation)\b/i,
+    info: /\b(info(?:rmation)?|notice|success|ok|started|stopped|connected|disconnected|deployed|rolled back)\b/i,
+    debug: /\b(debug|trace|verbose)\b/i,
+  };
+
+  function extractTimestamp(line) {
+    for (const pattern of TIMESTAMP_PATTERNS) {
+      const match = line.match(pattern);
+      if (match) {
+        let rawClean = match[0].replace(/^\[|\]$/g, '').trim();
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(rawClean)) {
+          rawClean = rawClean.replace(/\s+/, 'T') + 'Z';
+        }
+        const parsed = new Date(rawClean);
+        if (!isNaN(parsed)) return { raw: match[0], parsed };
+        const withYear = rawClean.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+/, `$1 $2, ${new Date().getUTCFullYear()} `) + ' UTC';
+        const p2 = new Date(withYear);
+        if (!isNaN(p2)) return { raw: match[0], parsed: p2 };
+        if (/^\d{2}:\d{2}:\d{2}/.test(rawClean)) {
+          const today = new Date().toISOString().slice(0, 10);
+          const p3 = new Date(`${today}T${rawClean}Z`);
+          if (!isNaN(p3)) return { raw: match[0], parsed: p3 };
+        }
+      }
+    }
+    return null;
+  }
+
+  function detectLevel(line) {
+    for (const [level, pattern] of Object.entries(LEVEL_PATTERNS)) {
+      if (pattern.test(line)) return level;
+    }
+    return 'other';
+  }
+
+  function stripTimestamp(line, raw) {
+    return line.replace(raw, '').trim().replace(/^[\[\]|,\s-]+/, '').trim();
+  }
+
+  function formatDelta(ms) {
+    if (ms < 1000) return `+${ms}ms`;
+    if (ms < 60000) return `+${(ms / 1000).toFixed(1)}s`;
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return `+${m}m ${s}s`;
+  }
+
+  function generate() {
+    const input = document.getElementById('logInput').value.trim();
+    const container = document.getElementById('timeline');
+    const stats = document.getElementById('stats');
+    if (!input) {
+      container.innerHTML = '<div class="timeline-empty">Nothing to parse.</div>';
+      stats.textContent = '';
+      return;
+    }
+    const lines = input.split('\n');
+    const events = [];
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const ts = extractTimestamp(line);
+      if (!ts) continue;
+      const message = stripTimestamp(line, ts.raw) || line.trim();
+      const level = detectLevel(line);
+      events.push({ time: ts.parsed, timeRaw: ts.raw, message, level });
+    }
+    if (events.length === 0) {
+      container.innerHTML = '<div class="timeline-empty">No timestamps found.</div>';
+      stats.textContent = '';
+      return;
+    }
+    events.sort((a, b) => a.time - b.time);
+    const skipped = lines.filter(l => l.trim() && !extractTimestamp(l)).length;
+    stats.textContent = `${events.length} events parsed${skipped ? `, ${skipped} lines skipped` : ''}`;
+    const html = events.map((ev, i) => {
+      const prev = i > 0 ? events[i - 1] : null;
+      const delta = prev ? ev.time - prev.time : 0;
+      const notable = delta > 30000;
+      const timeLabel = ev.time.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+      return `<div class="timeline-item level-${ev.level}"><div class="timeline-left"><div class="timeline-time">${timeLabel}</div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-body"><span class="timeline-badge badge-${ev.level}">${ev.level}</span><span class="timeline-message">${escapeHtml(ev.message)}</span>${delta > 0 ? `<div class="delta${notable ? ' notable' : ''}">${formatDelta(delta)} since previous event${notable ? ' ⚠' : ''}</div>` : ''}</div></div>`;
+    }).join('');
+    container.innerHTML = `<div class="timeline">${html}</div>`;
+  }
+
+  function loadSample() {
+    document.getElementById('logInput').value = SAMPLE_LOGS;
+    generate();
+  }
+
+  function clearAll() {
+    document.getElementById('logInput').value = '';
+    document.getElementById('timeline').innerHTML = '<div class="timeline-empty">Paste logs above (or click Load Sample Logs) and click Generate Timeline</div>';
+    document.getElementById('stats').textContent = '';
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  document.getElementById('logInput').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate();
+  });
+</script>
+</body>
+</html>

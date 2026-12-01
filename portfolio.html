@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio · Cecília Duarte Garcia</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <!-- Header One Dream 3.0 -->
+    <header class="od-header">
+      <div class="headerbox">
+        <div class="maint">cecília duarte garcia</div>
+        <div class="subt">Portfolio · Engineering &amp; Support Tools</div>
+      </div>
+    </header>
+
+    <!-- Navigation Bar (#barz) -->
+    <nav id="barz">
+      <div class="barz">
+        <a href="index.html#about"><span data-hover="About">About</span></a>
+        <a href="index.html#work"><span data-hover="Work">Work</span></a>
+        <a href="portfolio.html" class="ativo"><span data-hover="Portfolio">Portfolio</span></a>
+        <a href="index.html#life"><span data-hover="Life">Life</span></a>
+        <a href="curriculo.html"><span data-hover="Resume">Resume</span></a>
+        <a href="jogos.html"><span data-hover="Games">Games</span></a>
+        <a href="viagens.html"><span data-hover="Travels">Travels</span></a>
+        <a href="index.html#contact"><span data-hover="Contact">Contact</span></a>
+        <button id="tema" class="btn-tema" aria-label="Alternar tema claro/escuro">🌙</button>
+      </div>
+    </nav>
+
+    <div class="od-body">
+      <!-- Sidebar lateral One Dream 3.0 -->
+      <aside id="sidebar">
+        <div class="side">
+          <div class="simg-wrap">
+            <img src="fotos/perfil.jpg" alt="Cecília Duarte Garcia" class="simg" />
+          </div>
+          <div class="blogn">
+            <span class="meta">Cecília D. Garcia</span>
+          </div>
+          <div class="desc">
+            Practical tools and engineering projects built for incident response, technical troubleshooting, and operational efficiency.
+          </div>
+          <div class="tnav sidebox">
+            <a href="index.html">About &amp; Work</a>
+            <a href="portfolio.html" class="ativo">Portfolio</a>
+            <a href="curriculo.html">Resume</a>
+            <a href="jogos.html">Games</a>
+            <a href="viagens.html">Travels</a>
+            <a href="https://www.linkedin.com/in/ceciliadgarcia/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/Ceciliadg" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <div class="tinfo sidebox">
+            <span class="stat"><b>Focus</b> Incident Triage · Tooling</span>
+            <span class="stat"><b>Stack</b> JS · Java · SQL · APIs</span>
+            <span class="stat"><b>Privacy</b> 100% Client-Side Tools</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Coluna de Posts (#postmargin) -->
+      <section id="postmargin">
+        <!-- Project 01: Incident Timeline Generator -->
+        <article class="posts p1-diagnostico">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Incident Timeline Generator</span>
+            </div>
+            <span class="headt-badge">JavaScript · Log Triage</span>
+          </div>
+
+          <div class="body text">
+            <p>
+              During high-pressure incidents, log lines collected from multiple services,
+              containers, and gateways often arrive out of order and in mixed timestamp
+              formats. This zero-dependency client-side tool parses raw logs locally in the
+              browser, normalizes timestamps, classifies severity levels, reconstructs the
+              exact chronological sequence, and flags notable time gaps above 30 seconds.
+            </p>
+
+            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="itg-demo">Live Interactive Demo</button>
+              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="itg-source">Core Parser Code</button>
+            </div>
+
+            <!-- Painel 1: Live Interactive Demo -->
+            <div id="itg-demo" class="p1-panel ativo" role="tabpanel">
+              <div class="demo-sandbox">
+                <textarea id="itgInput" class="demo-textarea" aria-label="Raw log input" placeholder="Paste raw logs with timestamps here..."></textarea>
+                <div class="demo-controls">
+                  <button type="button" class="demo-btn demo-btn-primary" id="itgGenerateBtn">Generate Timeline</button>
+                  <button type="button" class="demo-btn demo-btn-sec" id="itgSampleBtn">Reset Sample Logs</button>
+                  <button type="button" class="demo-btn demo-btn-sec" id="itgClearBtn">Clear</button>
+                  <span class="demo-stats" id="itgStats"></span>
+                </div>
+                <div id="itgOutput" class="itg-list"></div>
+              </div>
+            </div>
+
+            <!-- Painel 2: Core Parser Code -->
+            <div id="itg-source" class="p1-panel" role="tabpanel">
+              <pre class="p1-code"><code>const TIMESTAMP_PATTERNS = [
+  /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
+  /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
+  /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
+  /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
+  /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
+  /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
+];
+
+const LEVEL_PATTERNS = {
+  error: /\b(error|err|fatal|critical|crit|exception|fail(?:ed)?|severe|50[0-9])\b/i,
+  warn:  /\b(warn(?:ing)?|caution|retry|saturation)\b/i,
+  info:  /\b(info(?:rmation)?|notice|success|ok|started|stopped|deployed)\b/i,
+  debug: /\b(debug|trace|verbose)\b/i,
+};
+
+// Parses mixed-format timestamps, sorts chronologically, and flags &gt;30s gaps
+events.sort((a, b) =&gt; a.time - b.time);
+const delta = prev ? ev.time - prev.time : 0;
+const notable = delta &gt; 30000;</code></pre>
+            </div>
+
+            <div class="proj-links">
+              <a href="projects/incident-timeline/index.html" target="_blank" rel="noopener" class="botao">Open Fullscreen App ↗</a>
+              <a href="https://github.com/Ceciliadg/meu-portfolio/tree/main/projects/incident-timeline" target="_blank" rel="noopener" class="botao botao-secundario">View Source on GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="permalink">
+            <div class="pleft">Project · 01</div>
+            <div class="pright">Regex Parsing · RCA Automation</div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      const SAMPLE_LOGS = [
+        "[2026-03-15T14:32:49Z] ERROR [api-gateway] HTTP 503 Service Unavailable on POST /api/v2/invoices (142 requests failed)",
+        "2026-03-15T14:31:12Z INFO  [deploy-bot] Release v4.8.2 deployed to prod-us-east",
+        "2026-03-15 14:32:04 UTC WARN  [hikari-pool] Connection pool saturation at 94% (94/100 active)",
+        "[2026-03-15T14:32:09Z] WARN  [payment-client] Retry attempt 1/3 after socket timeout (3000ms)",
+        "2026-03-15T14:33:31Z FATAL [billing-worker] Unhandled SQLTransientConnectionException: HikariPool-1 - Connection is not available",
+        "2026-03-15T14:34:10Z INFO  [sre-automation] Rolled back prod-us-east to v4.8.1; pool recovery initiated"
+      ].join("\n");
+
+      const TIMESTAMP_PATTERNS = [
+        /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
+        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
+        /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
+        /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
+        /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
+        /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
+      ];
+
+      const LEVEL_PATTERNS = {
+        error: /\b(error|err|fatal|critical|crit|exception|fail(?:ed)?|severe|50[0-9])\b/i,
+        warn: /\b(warn(?:ing)?|caution|retry|saturation)\b/i,
+        info: /\b(info(?:rmation)?|notice|success|ok|started|stopped|connected|disconnected|deployed|rolled back)\b/i,
+        debug: /\b(debug|trace|verbose)\b/i,
+      };
+
+      const inputEl = document.getElementById("itgInput");
+      const outputEl = document.getElementById("itgOutput");
+      const statsEl = document.getElementById("itgStats");
+      if (!inputEl || !outputEl) return;
+
+      function extractTimestamp(line) {
+        for (const pattern of TIMESTAMP_PATTERNS) {
+          const match = line.match(pattern);
+          if (match) {
+            let rawClean = match[0].replace(/^\[|\]$/g, "").trim();
+            if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(rawClean)) {
+              rawClean = rawClean.replace(/\s+/, "T") + "Z";
+            }
+            const parsed = new Date(rawClean);
+            if (!isNaN(parsed)) return { raw: match[0], parsed };
+            const withYear = rawClean.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+/, `$1 $2, ${new Date().getUTCFullYear()} `) + " UTC";
+            const p2 = new Date(withYear);
+            if (!isNaN(p2)) return { raw: match[0], parsed: p2 };
+            if (/^\d{2}:\d{2}:\d{2}/.test(rawClean)) {
+              const today = new Date().toISOString().slice(0, 10);
+              const p3 = new Date(`${today}T${rawClean}Z`);
+              if (!isNaN(p3)) return { raw: match[0], parsed: p3 };
+            }
+          }
+        }
+        return null;
+      }
+
+      function detectLevel(line) {
+        for (const [level, pattern] of Object.entries(LEVEL_PATTERNS)) {
+          if (pattern.test(line)) return level;
+        }
+        return "other";
+      }
+
+      function stripTimestamp(line, raw) {
+        return line.replace(raw, "").trim().replace(/^[\[\]|,\s-]+/, "").trim();
+      }
+
+      function formatDelta(ms) {
+        if (ms < 1000) return `+${ms}ms`;
+        if (ms < 60000) return `+${(ms / 1000).toFixed(1)}s`;
+        const m = Math.floor(ms / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        return `+${m}m ${s}s`;
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function renderTimeline() {
+        const rawText = inputEl.value.trim();
+        if (!rawText) {
+          outputEl.innerHTML = '<div class="itg-empty">Paste raw logs above and click Generate Timeline.</div>';
+          statsEl.textContent = "";
+          return;
+        }
+        const lines = rawText.split("\n");
+        const events = [];
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const ts = extractTimestamp(line);
+          if (!ts) continue;
+          events.push({
+            time: ts.parsed,
+            message: stripTimestamp(line, ts.raw) || line.trim(),
+            level: detectLevel(line)
+          });
+        }
+        if (events.length === 0) {
+          outputEl.innerHTML = '<div class="itg-empty">No valid timestamps detected in input.</div>';
+          statsEl.textContent = "";
+          return;
+        }
+        events.sort((a, b) => a.time - b.time);
+        const skipped = lines.filter((l) => l.trim() && !extractTimestamp(l)).length;
+        statsEl.textContent = `${events.length} events sorted${skipped ? ` (${skipped} skipped)` : ""}`;
+
+        outputEl.innerHTML = events.map((ev, i) => {
+          const prev = i > 0 ? events[i - 1] : null;
+          const delta = prev ? ev.time - prev.time : 0;
+          const notable = delta > 30000;
+          const timeLabel = ev.time.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+          return `<div class="itg-item lvl-${ev.level}">
+            <div class="itg-time">${timeLabel}</div>
+            <div class="itg-axis"><div class="itg-dot"></div><div class="itg-line"></div></div>
+            <div class="itg-body">
+              <span class="itg-badge lvl-${ev.level}">${ev.level}</span>
+              <span class="itg-msg">${escapeHtml(ev.message)}</span>
+              ${delta > 0 ? `<div class="itg-delta${notable ? " notable" : ""}">${formatDelta(delta)} since previous event${notable ? " ⚠" : ""}</div>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("itgGenerateBtn").addEventListener("click", renderTimeline);
+      document.getElementById("itgSampleBtn").addEventListener("click", () => {
+        inputEl.value = SAMPLE_LOGS;
+        renderTimeline();
+      });
+      document.getElementById("itgClearBtn").addEventListener("click", () => {
+        inputEl.value = "";
+        outputEl.innerHTML = '<div class="itg-empty">Paste raw logs above (or click Reset Sample Logs) and click Generate Timeline.</div>';
+        statsEl.textContent = "";
+      });
+      inputEl.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") renderTimeline();
+      });
+
+      // Preload sample out-of-order P1 logs so visitors immediately see it working live
+      inputEl.value = SAMPLE_LOGS;
+      renderTimeline();
+    })();
+  </script>
+</body>
+</html>
