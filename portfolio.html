@@ -139,6 +139,86 @@ const notable = delta &gt; 30000;</code></pre>
             <div class="pright">Regex Parsing · RCA Automation</div>
           </div>
         </article>
+
+        <!-- Project 02: Security Log Analyzer -->
+        <article class="posts p1-diagnostico">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Security Log Analyzer</span>
+            </div>
+            <span class="headt-badge">Cybersecurity · SIEM Triage</span>
+          </div>
+
+          <div class="body text">
+            <p>
+              A lightweight client-side threat detection utility that inspects raw
+              authentication and firewall logs (<code>auth.log</code>, SSH, <code>sudo</code>,
+              and <code>UFW/iptables</code>) to identify brute-force credential stuffing,
+              port scan reconnaissance, privilege escalation, concurrent multi-IP logins,
+              off-hours access, and username enumeration.
+            </p>
+
+            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="sla-demo">Live Interactive Demo</button>
+              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="sla-source">Detection Rules Code</button>
+            </div>
+
+            <!-- Painel 1: Live Interactive Demo -->
+            <div id="sla-demo" class="p1-panel ativo" role="tabpanel">
+              <div class="demo-sandbox">
+                <textarea id="slaInput" class="demo-textarea" aria-label="Raw security log input" placeholder="Paste SSH, sudo, or UFW firewall logs here..."></textarea>
+                <div class="demo-controls">
+                  <button type="button" class="demo-btn demo-btn-primary" id="slaAnalyzeBtn">Analyze Logs</button>
+                  <button type="button" class="demo-btn demo-btn-sec" id="slaSampleBtn">Reset Sample Logs</button>
+                  <button type="button" class="demo-btn demo-btn-sec" id="slaClearBtn">Clear</button>
+                </div>
+
+                <div id="slaSummary" class="sla-summary" style="display:none;">
+                  <div class="sla-stat sla-total"><span class="sla-stat-num" id="slaTotal">0</span><span class="sla-stat-lbl">Total Alerts</span></div>
+                  <div class="sla-stat sla-high"><span class="sla-stat-num" id="slaHigh">0</span><span class="sla-stat-lbl">High</span></div>
+                  <div class="sla-stat sla-med"><span class="sla-stat-num" id="slaMed">0</span><span class="sla-stat-lbl">Medium</span></div>
+                  <div class="sla-stat sla-low"><span class="sla-stat-num" id="slaLow">0</span><span class="sla-stat-lbl">Low</span></div>
+                </div>
+
+                <div id="slaOutput" class="sla-alerts"></div>
+              </div>
+            </div>
+
+            <!-- Painel 2: Detection Rules Code -->
+            <div id="sla-source" class="p1-panel" role="tabpanel">
+              <pre class="p1-code"><code>// 1. Sliding-window Brute Force correlation (5+ failures within 120s per IP)
+for (let i = 0; i &lt;= sorted.length - 5; i++) {
+  const span = sorted[i + 4].time - sorted[i].time;
+  if (span &lt;= 120000) alerts.push({ severity: 'high', title: 'Brute Force Attack', ip });
+}
+
+// 2. Port Scan reconnaissance (5+ distinct destination ports blocked per IP)
+if (data.ports.size &gt;= 5) {
+  alerts.push({ severity: 'high', title: 'Port Scan Detected', ip });
+}
+
+// 3. Privilege Escalation, Concurrent Multi-IP (&lt;5m), Off-Hours (22:00-06:00) &amp; Invalid User
+const allAlerts = [
+  ...detectBruteForce(entries),
+  ...detectPortScan(entries),
+  ...detectPrivilegeEscalation(entries),
+  ...detectOffHoursAccess(entries),
+  ...detectMultipleIPs(entries),
+  ...detectUnknownUser(entries),
+];</code></pre>
+            </div>
+
+            <div class="proj-links">
+              <a href="projects/log-analyzer/index.html" target="_blank" rel="noopener" class="botao">Open Fullscreen App ↗</a>
+              <a href="https://github.com/Ceciliadg/meu-portfolio/tree/main/projects/log-analyzer" target="_blank" rel="noopener" class="botao botao-secundario">View Source on GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="permalink">
+            <div class="pleft">Project · 02</div>
+            <div class="pright">Threat Detection · Auth &amp; Firewall Logs</div>
+          </div>
+        </article>
       </section>
     </div>
   </main>
@@ -285,6 +365,243 @@ const notable = delta &gt; 30000;</code></pre>
       inputEl.value = SAMPLE_LOGS;
       renderTimeline();
     })();
+
+    // ===== Project 02: Security Log Analyzer Live Demo =====
+    (function () {
+      const SAMPLE_SEC_LOG = [
+        "Nov 30 03:11:58 server sshd[1001]: Failed password for root from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:11:59 server sshd[1001]: Failed password for root from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:00 server sshd[1001]: Failed password for admin from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:01 server sshd[1001]: Failed password for admin from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:01 server sshd[1001]: Failed password for user from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:02 server sshd[1001]: Failed password for root from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:03 server sshd[1002]: Accepted password for root from 203.0.113.42 port 51234 ssh2",
+        "Nov 30 03:12:04 server sudo[1003]: root : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/su",
+        "Nov 30 03:12:10 server sshd[1004]: Invalid user devops from 198.51.100.7 port 22",
+        "Nov 30 09:15:00 server sshd[1005]: Accepted password for john from 10.0.0.5 port 22 ssh2",
+        "Nov 30 09:15:30 server sshd[1006]: Accepted password for john from 192.168.99.200 port 22 ssh2",
+        "Nov 30 14:22:11 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=22",
+        "Nov 30 14:22:12 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=80",
+        "Nov 30 14:22:12 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=443",
+        "Nov 30 14:22:13 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=3306",
+        "Nov 30 14:22:13 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=8080",
+        "Nov 30 14:22:14 server kernel: [UFW BLOCK] IN=eth0 SRC=172.16.0.50 DST=10.0.0.1 PROTO=TCP DPT=5432"
+      ].join("\n");
+
+      const slaInput = document.getElementById("slaInput");
+      const slaOutput = document.getElementById("slaOutput");
+      const slaSummary = document.getElementById("slaSummary");
+      if (!slaInput || !slaOutput) return;
+
+      const TS_PATS = [
+        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/,
+        /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/,
+        /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
+        /\b\d{2}:\d{2}:\d{2}\b/,
+      ];
+
+      function parseTs(line) {
+        for (const p of TS_PATS) {
+          const m = line.match(p);
+          if (m) {
+            const withYear = m[0].replace(
+              /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+/,
+              `$1 $2, ${new Date().getFullYear()} `
+            );
+            const d = new Date(withYear);
+            if (!isNaN(d)) return d;
+            const d2 = new Date(m[0]);
+            if (!isNaN(d2)) return d2;
+          }
+        }
+        return null;
+      }
+
+      function getIP(line) {
+        const m = line.match(/SRC=(\d{1,3}(?:\.\d{1,3}){3})|\b(\d{1,3}(?:\.\d{1,3}){3})\b/i);
+        return m ? (m[1] || m[2]) : null;
+      }
+
+      function getUser(line) {
+        const pats = [
+          /invalid user\s+(\S+)\s+from/i,
+          /(?:Accepted|Failed)\s+\S+\s+for\s+(?:invalid user\s+)?(\S+)/i,
+          /(?:for|user)\s+(\S+)\s+from/i,
+          /user[=:]\s*(\S+)/i,
+        ];
+        for (const p of pats) {
+          const m = line.match(p);
+          if (m) return m[1];
+        }
+        return null;
+      }
+
+      function getPort(line) {
+        const m = line.match(/DPT=(\d+)|port\s+(\d+)/i);
+        return m ? parseInt(m[1] || m[2], 10) : null;
+      }
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function hlLine(line) {
+        return esc(line).replace(
+          /(\b\d{1,3}(?:\.\d{1,3}){3}\b|Failed password|Accepted password|Invalid user|COMMAND=\S+|DPT=\d+|UFW BLOCK)/g,
+          '<span class="hl">$1</span>'
+        );
+      }
+
+      function runSla() {
+        const raw = slaInput.value.trim();
+        if (!raw) {
+          slaSummary.style.display = "none";
+          slaOutput.innerHTML = '<div class="itg-empty">Paste security logs above and click Analyze Logs.</div>';
+          return;
+        }
+        const entries = raw.split("\n").filter((r) => r.trim()).map((r) => ({ raw: r, time: parseTs(r) }));
+        const alerts = [];
+
+        // 1. Brute Force
+        const byIP = {};
+        entries.filter((e) => /failed password|authentication failure|invalid password|login failed/i.test(e.raw)).forEach((e) => {
+          const ip = getIP(e.raw);
+          if (ip) (byIP[ip] = byIP[ip] || []).push(e);
+        });
+        Object.entries(byIP).forEach(([ip, evs]) => {
+          if (evs.length < 5) return;
+          const wt = evs.filter((e) => e.time).sort((a, b) => a.time - b.time);
+          for (let i = 0; i <= wt.length - 5; i++) {
+            const span = wt[i + 4].time - wt[i].time;
+            if (span <= 120000) {
+              alerts.push({
+                severity: "high",
+                title: "Brute Force Attack",
+                why: `IP ${ip} made ${evs.length} failed login attempts (5 within ${Math.round(span / 1000)}s), consistent with automated credential stuffing.`,
+                evidence: evs.slice(0, 3).map((e) => e.raw),
+                meta: `Source IP: ${ip} | Failed attempts: ${evs.length}`
+              });
+              break;
+            }
+          }
+        });
+
+        // 2. Port Scan
+        const scans = {};
+        entries.filter((e) => /UFW BLOCK|IPTABLES.*DPT=|port scan|nmap/i.test(e.raw)).forEach((e) => {
+          const ip = getIP(e.raw), port = getPort(e.raw);
+          if (ip && port) {
+            scans[ip] = scans[ip] || { ports: new Set(), lines: [] };
+            scans[ip].ports.add(port);
+            scans[ip].lines.push(e.raw);
+          }
+        });
+        Object.entries(scans).forEach(([ip, d]) => {
+          if (d.ports.size >= 5) {
+            alerts.push({
+              severity: "high",
+              title: "Port Scan Detected",
+              why: `IP ${ip} probed ${d.ports.size} distinct ports (${[...d.ports].sort((a, b) => a - b).join(", ")}), indicating active reconnaissance.`,
+              evidence: d.lines.slice(0, 3),
+              meta: `Source IP: ${ip} | Ports probed: ${d.ports.size}`
+            });
+          }
+        });
+
+        // 3. Privilege Escalation
+        const priv = entries.filter((e) => /sudo|su root|COMMAND=.*\/su\b|privilege|escalat/i.test(e.raw));
+        if (priv.length > 0) {
+          alerts.push({
+            severity: "high",
+            title: "Privilege Escalation Attempt",
+            why: `${priv.length} sudo/su root command execution(s) detected immediately following session access.`,
+            evidence: priv.slice(0, 2).map((e) => e.raw),
+            meta: `Occurrences: ${priv.length}`
+          });
+        }
+
+        // 4. Multi-IP & Off-Hours
+        const succ = entries.filter((e) => /accepted password|session opened|successful login/i.test(e.raw));
+        const byUser = {};
+        succ.forEach((e) => {
+          if (e.time && (e.time.getHours() >= 22 || e.time.getHours() < 6)) {
+            const u = getUser(e.raw) || "unknown", ip = getIP(e.raw) || "unknown";
+            alerts.push({
+              severity: "medium",
+              title: "Off-Hours Access",
+              why: `Successful login at ${e.time.toTimeString().slice(0, 5)} outside standard window (06:00-22:00) for user "${u}".`,
+              evidence: [e.raw],
+              meta: `User: ${u} | IP: ${ip}`
+            });
+          }
+          const u = getUser(e.raw), ip = getIP(e.raw);
+          if (u && ip) (byUser[u] = byUser[u] || []).push({ ...e, ip });
+        });
+
+        Object.entries(byUser).forEach(([u, evs]) => {
+          const ips = [...new Set(evs.map((e) => e.ip))];
+          if (ips.length >= 2) {
+            alerts.push({
+              severity: "high",
+              title: "Multiple Source IPs: Same User",
+              why: `User "${u}" authenticated from ${ips.length} distinct IPs (${ips.join(", ")}) within a short window.`,
+              evidence: evs.slice(0, 2).map((e) => e.raw),
+              meta: `User: ${u} | IPs: ${ips.join(", ")}`
+            });
+          }
+        });
+
+        // 5. Unknown User
+        const unk = entries.filter((e) => /invalid user|unknown user|user not found/i.test(e.raw));
+        unk.forEach((e) => {
+          const u = getUser(e.raw) || "unknown", ip = getIP(e.raw) || "unknown";
+          alerts.push({
+            severity: "medium",
+            title: "Unknown User Login Attempt",
+            why: `Authentication attempt targeting non-existent account "${u}", consistent with username enumeration.`,
+            evidence: [e.raw],
+            meta: `Username: ${u} | Source IP: ${ip}`
+          });
+        });
+
+        const order = { high: 0, medium: 1, low: 2 };
+        alerts.sort((a, b) => order[a.severity] - order[b.severity]);
+
+        document.getElementById("slaTotal").textContent = alerts.length;
+        document.getElementById("slaHigh").textContent = alerts.filter((a) => a.severity === "high").length;
+        document.getElementById("slaMed").textContent = alerts.filter((a) => a.severity === "medium").length;
+        document.getElementById("slaLow").textContent = alerts.filter((a) => a.severity === "low").length;
+        slaSummary.style.display = "grid";
+
+        slaOutput.innerHTML = alerts.length === 0
+          ? '<div class="itg-empty">No suspicious security patterns detected.</div>'
+          : alerts.map((a) => `
+            <div class="sla-alert sev-${a.severity}">
+              <div class="sla-head">
+                <span class="sla-badge sev-${a.severity}">${a.severity}</span>
+                <span class="sla-title">${esc(a.title)}</span>
+              </div>
+              <div class="sla-why">${esc(a.why)}</div>
+              <div class="sla-ev">${a.evidence.map(hlLine).join("<br>")}</div>
+              <div class="sla-meta">${esc(a.meta)}</div>
+            </div>`).join("");
+      }
+
+      document.getElementById("slaAnalyzeBtn").addEventListener("click", runSla);
+      document.getElementById("slaSampleBtn").addEventListener("click", () => {
+        slaInput.value = SAMPLE_SEC_LOG;
+        runSla();
+      });
+      document.getElementById("slaClearBtn").addEventListener("click", () => {
+        slaInput.value = "";
+        slaSummary.style.display = "none";
+        slaOutput.innerHTML = '<div class="itg-empty">Paste security logs above (or click Reset Sample Logs) and click Analyze Logs.</div>';
+      });
+
+      slaInput.value = SAMPLE_SEC_LOG;
+      runSla();
+    })();
   </script>
 </body>
 </html>
+

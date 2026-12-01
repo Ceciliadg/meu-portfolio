@@ -1322,6 +1322,115 @@ main > footer {
   border-bottom: 1px solid var(--accent-2);
 }
 
+/* Security Log Analyzer Live Demo */
+.sla-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sla-stat {
+  background: #1e2532;
+  border: 1px solid #2d3748;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.sla-stat-num {
+  display: block;
+  font-family: Consolas, monospace;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sla-stat-lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #94a3b8;
+}
+
+.sla-total .sla-stat-num { color: #60a5fa; }
+.sla-high  .sla-stat-num { color: #f56565; }
+.sla-med   .sla-stat-num { color: #ed8936; }
+.sla-low   .sla-stat-num { color: #48bb78; }
+
+.sla-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sla-alert {
+  background: #1e2532;
+  border: 1px solid #2d3748;
+  border-left: 3px solid #60a5fa;
+  padding: 9px 11px;
+}
+
+.sla-alert.sev-high   { border-left-color: #f56565; }
+.sla-alert.sev-medium { border-left-color: #ed8936; }
+.sla-alert.sev-low    { border-left-color: #48bb78; }
+
+.sla-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.sla-badge {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+}
+
+.sla-badge.sev-high   { background: #7f1d1d; color: #fca5a5; }
+.sla-badge.sev-medium { background: #78350f; color: #fcd34d; }
+.sla-badge.sev-low    { background: #14532d; color: #86efac; }
+
+.sla-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #f1f5f9;
+}
+
+.sla-why {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.sla-ev {
+  background: #0f141d;
+  border: 1px solid #263040;
+  padding: 6px 8px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #94a3b8;
+  word-break: break-word;
+}
+
+.sla-ev .hl {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.sla-meta {
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
 /* ===== RESPONSIVO (Tablet & Mobile) ===== */
 @media screen and (max-width: 860px) {
   main {
@@ -1433,5 +1542,8 @@ main > footer {
   .itg-time {
     width: 82px;
     font-size: 10px;
+  }
+  .sla-summary {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
