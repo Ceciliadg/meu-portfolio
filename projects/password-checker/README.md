@@ -1,15 +1,17 @@
 # Password Strength Checker
 
-A 100% client-side password security analyzer that evaluates charset entropy ($E = L \cdot \log_2(R)$), detects structural weaknesses (breached dictionary passwords, keyboard walks, and repeating sequences), and estimates brute-force time-to-crack across 4 threat models.
+Client-side password security analyzer that estimates entropy, identifies common structural weaknesses, and models resistance against different attack scenarios.
 
-## Key Capabilities
+## Architecture: Why Raw Entropy != Password Strength
 
-- **Real-Time Entropy Estimation:** Computes bit-entropy dynamically across lowercase (`26`), uppercase (`26`), numeric (`10`), and symbol (`32`) character pools.
-- **Pattern & Dictionary Vulnerability Detection:** Penalizes known breached passwords, adjacent keyboard walks (`qwerty`, `asdfgh`, `1234567890`), and cyclic character repetitions (`aaa`, `abcabc`).
-- **Multi-Scenario Resistance Modeling:** Estimates expected brute-force duration ($\frac{2^E}{2 \cdot \text{guesses/sec}}$) across different attack scenarios (`1K/s` up to `100B/s` high-speed GPU arrays).
-- **Zero-Trust Privacy:** Executes entirely in browser memory with zero network calls.
+Naive charset math ($L \cdot \log_2(R)$) assumes every character is drawn uniformly at random, which overestimates predictable human passwords such as `Password123!` or `Summer2026!`. This analyzer separates evaluation into four explicit dimensions:
 
-## Usage
+1. **Estimated Entropy:** Displays both raw charset entropy and pattern-adjusted effective entropy.
+2. **Pattern Analysis:** Detects adjacent keyboard walks (`qwerty`, `123456`), cyclic repetitions (`aaa`, `abcabc`), and predictable year/sequence suffixes (`2026!`, `123!`).
+3. **Dictionary Risk:** Normalizes common leetspeak substitutions (`@`->`a`, `0`->`o`, `1`/`!`->`i`, `3`->`e`, `$`->`s`) to catch dictionary base words combined with affixes.
+4. **Overall Assessment & Theoretical Brute-Force Estimates:** Models theoretical search time under explicit rate assumptions (`1K/s` throttled online, `10K/s` slow KDF/bcrypt, `1B/s` single GPU fast hash, `100B/s` unsalted fast-hash GPU array).
 
-Open `index.html` directly in any browser or test the interactive sandbox at [ceciliadg.dev/portfolio.html](https://ceciliadg.dev/portfolio.html).
+## Privacy & Security Guarantees
 
+- **Zero Exfiltration:** Passwords never leave the browser: no `fetch()`, no storage (`localStorage`/`sessionStorage`), no `console.log`, no URL parameters, and no third-party analytics scripts.
+- **XSS & DoS Safe:** Capped at `256` characters and rendered strictly via `textContent`.

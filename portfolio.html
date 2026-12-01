@@ -46,7 +46,7 @@
             <span class="meta">Cecília D. Garcia</span>
           </div>
           <div class="desc">
-            Practical tools and engineering projects built for incident response, technical troubleshooting, and operational efficiency.
+            Practical tools and engineering projects built for incident response, technical troubleshooting, and security analysis.
           </div>
           <div class="tnav sidebox">
             <a href="index.html">About &amp; Work</a>
@@ -58,9 +58,9 @@
             <a href="https://github.com/Ceciliadg" target="_blank" rel="noopener">GitHub</a>
           </div>
           <div class="tinfo sidebox">
-            <span class="stat"><b>Focus</b> Incident Triage · Tooling</span>
+            <span class="stat"><b>Focus</b> Incident Triage · AppSec</span>
             <span class="stat"><b>Stack</b> JS · Java · SQL · APIs</span>
-            <span class="stat"><b>Privacy</b> 100% Client-Side Tools</span>
+            <span class="stat"><b>Architecture</b> Local Client-Side Only</span>
           </div>
         </div>
       </aside>
@@ -87,13 +87,17 @@
 
             <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
               <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="itg-demo">Live Interactive Demo</button>
-              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="itg-source">Core Parser Code</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="itg-source">Core Parser &amp; Safety Code</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
             <div id="itg-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <textarea id="itgInput" class="demo-textarea" aria-label="Raw log input" placeholder="Paste raw logs with timestamps here..."></textarea>
+                <div class="demo-meta-bar">
+                  <span>Processed locally via DOM text nodes (no network calls).</span>
+                  <span>Maximum input: 5 MB / 50,000 lines</span>
+                </div>
                 <div class="demo-controls">
                   <button type="button" class="demo-btn demo-btn-primary" id="itgGenerateBtn">Generate Timeline</button>
                   <button type="button" class="demo-btn demo-btn-sec" id="itgSampleBtn">Reset Sample Logs</button>
@@ -106,26 +110,18 @@
 
             <!-- Painel 2: Core Parser Code -->
             <div id="itg-source" class="inc-panel" role="tabpanel">
-              <pre class="inc-code"><code>const TIMESTAMP_PATTERNS = [
-  /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
-  /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
-  /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
-  /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
-  /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
-  /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
-];
+              <pre class="inc-code"><code>// Resource exhaustion guardrails (checked prior to regex parsing &amp; O(n log n) sort)
+const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_LINES = 50000;
+const MAX_LINE_LENGTH = 4096;
+if (rawInput.length &gt; MAX_LOG_SIZE || lines.length &gt; MAX_LINES) {
+  throw new Error('Input exceeds the maximum supported size.');
+}
 
-const LEVEL_PATTERNS = {
-  error: /\b(error|err|fatal|critical|crit|exception|fail(?:ed)?|severe|50[0-9])\b/i,
-  warn:  /\b(warn(?:ing)?|caution|retry|saturation)\b/i,
-  info:  /\b(info(?:rmation)?|notice|success|ok|started|stopped|deployed)\b/i,
-  debug: /\b(debug|trace|verbose)\b/i,
-};
-
-// Parses mixed-format timestamps, sorts chronologically, and flags &gt;30s gaps
+// Chronological sort &amp; &gt;30s stall detection; rendered strictly via textContent (XSS-safe)
 events.sort((a, b) =&gt; a.time - b.time);
-const delta = prev ? ev.time - prev.time : 0;
-const notable = delta &gt; 30000;</code></pre>
+const msgNode = document.createElement('span');
+msgNode.textContent = ev.message;</code></pre>
             </div>
 
             <div class="proj-links">
@@ -155,13 +151,17 @@ const notable = delta &gt; 30000;</code></pre>
 
             <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
               <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="sla-demo">Live Interactive Demo</button>
-              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="sla-source">Detection Rules Code</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="sla-source">Detection &amp; XSS-Safe Rendering</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
             <div id="sla-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <textarea id="slaInput" class="demo-textarea" aria-label="Raw security log input" placeholder="Paste SSH, sudo, or UFW firewall logs here..."></textarea>
+                <div class="demo-meta-bar">
+                  <span>DOM-XSS safe: untrusted log lines rendered via createTextNode / textContent.</span>
+                  <span>Maximum input: 5 MB / 50,000 lines</span>
+                </div>
                 <div class="demo-controls">
                   <button type="button" class="demo-btn demo-btn-primary" id="slaAnalyzeBtn">Analyze Logs</button>
                   <button type="button" class="demo-btn demo-btn-sec" id="slaSampleBtn">Reset Sample Logs</button>
@@ -179,28 +179,21 @@ const notable = delta &gt; 30000;</code></pre>
               </div>
             </div>
 
-            <!-- Painel 2: Detection Rules Code -->
+            <!-- Painel 2: Detection Rules & XSS-Safe Rendering Code -->
             <div id="sla-source" class="inc-panel" role="tabpanel">
-              <pre class="inc-code"><code>// 1. Sliding-window Brute Force correlation (5+ failures within 120s per IP)
-for (let i = 0; i &lt;= sorted.length - 5; i++) {
-  const span = sorted[i + 4].time - sorted[i].time;
-  if (span &lt;= 120000) alerts.push({ severity: 'high', title: 'Brute Force Attack', ip });
-}
+              <pre class="inc-code"><code>const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5 MB ceiling + 50,000 lines cap
+const MAX_LINES = 50000;
 
-// 2. Port Scan reconnaissance (5+ distinct destination ports blocked per IP)
-if (data.ports.size &gt;= 5) {
-  alerts.push({ severity: 'high', title: 'Port Scan Detected', ip });
-}
+// Sliding-window Brute Force (5+ failures within 120s) &amp; Port Scan (5+ ports per IP)
+if (span &lt;= 120000) alerts.push({ severity: 'high', title: 'Brute Force Attack', ip });
+if (data.ports.size &gt;= 5) alerts.push({ severity: 'high', title: 'Port Scan Detected', ip });
 
-// 3. Privilege Escalation, Concurrent Multi-IP (&lt;5m), Off-Hours (22:00-06:00) &amp; Invalid User
-const allAlerts = [
-  ...detectBruteForce(entries),
-  ...detectPortScan(entries),
-  ...detectPrivilegeEscalation(entries),
-  ...detectOffHoursAccess(entries),
-  ...detectMultipleIPs(entries),
-  ...detectUnknownUser(entries),
-];</code></pre>
+// XSS-safe evidence highlighter: uses createTextNode &amp; span.textContent (zero innerHTML)
+parent.appendChild(document.createTextNode(line.slice(lastIdx, match.index)));
+const span = document.createElement('span');
+span.className = 'hl';
+span.textContent = match[0];
+parent.appendChild(span);</code></pre>
             </div>
 
             <div class="proj-links">
@@ -216,33 +209,40 @@ const allAlerts = [
             <div class="headt-left">
               <span>Password Strength Checker</span>
             </div>
-            <span class="headt-badge">Cybersecurity · Entropy &amp; Cryptanalysis</span>
+            <span class="headt-badge">Cybersecurity · Password Assessment</span>
           </div>
 
           <div class="body text">
             <p>
               Client-side password security analyzer that estimates entropy, identifies
               common structural weaknesses, and models resistance against different attack
-              scenarios.
+              scenarios. Rather than treating raw charset math as true strength, it
+              evaluates four separate dimensions: estimated entropy, pattern analysis,
+              dictionary risk (including leetspeak and common suffixes), and overall
+              assessment.
             </p>
 
             <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
               <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="pw-demo">Live Interactive Demo</button>
-              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="pw-source">Entropy &amp; Crack-Time Code</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="pw-source">Assessment &amp; Entropy Model</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
             <div id="pw-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <div class="pw-input-row">
-                  <input type="text" id="pwDemoInput" class="pw-input" aria-label="Password to analyze" placeholder="Type any password to test locally..." autocomplete="off" spellcheck="false" />
-                  <button type="button" id="pwDemoToggle" class="pw-toggle">hide</button>
+                  <input type="password" id="pwDemoInput" class="pw-input" maxlength="256" aria-label="Password to analyze" placeholder="Type a password to analyze locally (max 256 chars)..." autocomplete="off" spellcheck="false" />
+                  <button type="button" id="pwDemoToggle" class="pw-toggle">show</button>
+                </div>
+
+                <div class="demo-privacy-note">
+                  Your password never leaves your browser. No passwords are stored, logged, or transmitted.
                 </div>
 
                 <div class="demo-controls" style="margin-top: 0;">
-                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="qwerty123">Weak Sample</button>
-                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="Summer2026!">Medium Sample</button>
-                  <button type="button" class="demo-btn demo-btn-primary" data-pw-sample="C3c!lia#Sec_UFRGS$92">Strong Sample</button>
+                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="Password123!">Test "Password123!"</button>
+                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="Summer2026!">Test "Summer2026!"</button>
+                  <button type="button" class="demo-btn demo-btn-primary" data-pw-sample="k9#Qv7!mP2$xL8@rZ4">Test High-Entropy Sample</button>
                 </div>
 
                 <div id="pwDemoMeter" class="pw-meter">
@@ -255,6 +255,26 @@ const allAlerts = [
                   </div>
                 </div>
 
+                <!-- 4 Explicit Evaluation Dimensions (Entropy != Strength) -->
+                <div class="pw-dims" id="pwDemoDims">
+                  <div class="pw-dim">
+                    <span class="pw-dim-lbl">Estimated Entropy</span>
+                    <span class="pw-dim-val" id="pwdEntVal">-</span>
+                  </div>
+                  <div class="pw-dim">
+                    <span class="pw-dim-lbl">Pattern Analysis</span>
+                    <span class="pw-dim-val" id="pwdPatVal">-</span>
+                  </div>
+                  <div class="pw-dim">
+                    <span class="pw-dim-lbl">Dictionary Risk</span>
+                    <span class="pw-dim-val" id="pwdDictVal">-</span>
+                  </div>
+                  <div class="pw-dim">
+                    <span class="pw-dim-lbl">Overall Assessment</span>
+                    <span class="pw-dim-val" id="pwdOvVal">-</span>
+                  </div>
+                </div>
+
                 <div class="pw-checks">
                   <div class="pw-chk" id="pwc-length"><span class="pw-chk-dot"></span>12+ characters</div>
                   <div class="pw-chk" id="pwc-upper"><span class="pw-chk-dot"></span>Uppercase letters</div>
@@ -262,30 +282,34 @@ const allAlerts = [
                   <div class="pw-chk" id="pwc-digits"><span class="pw-chk-dot"></span>Numbers</div>
                   <div class="pw-chk" id="pwc-special"><span class="pw-chk-dot"></span>Special characters</div>
                   <div class="pw-chk" id="pwc-norepeat"><span class="pw-chk-dot"></span>No repeated patterns</div>
-                  <div class="pw-chk" id="pwc-nocommon"><span class="pw-chk-dot"></span>Not a common password</div>
+                  <div class="pw-chk" id="pwc-nocommon"><span class="pw-chk-dot"></span>Low dictionary risk</div>
                   <div class="pw-chk" id="pwc-nokeyboard"><span class="pw-chk-dot"></span>No keyboard walks</div>
                 </div>
 
                 <div id="pwDemoIssues" class="sla-alerts"></div>
-                <div id="pwDemoCracks" class="pw-cracks"></div>
+
+                <div id="pwCrackWrap">
+                  <div class="pw-crack-head">Theoretical brute-force estimate under the selected assumptions</div>
+                  <div class="pw-crack-sub">Assumes uniform search over effective entropy without MFA or lockout; real resistance depends on KDF/hash cost (Argon2id/bcrypt vs. fast hash), salt, and hardware.</div>
+                  <div id="pwDemoCracks" class="pw-cracks"></div>
+                </div>
               </div>
             </div>
 
-            <!-- Painel 2: Entropy & Crack-Time Code -->
+            <!-- Painel 2: Entropy & Assessment Model Code -->
             <div id="pw-source" class="inc-panel" role="tabpanel">
-              <pre class="inc-code"><code>function calcEntropy(pw) {
-  let charsetSize = 0;
-  if (/[a-z]/.test(pw)) charsetSize += 26;
-  if (/[A-Z]/.test(pw)) charsetSize += 26;
-  if (/[0-9]/.test(pw)) charsetSize += 10;
-  if (/[^a-zA-Z0-9]/.test(pw)) charsetSize += 32;
-  return charsetSize ? Math.floor(pw.length * Math.log2(charsetSize)) : 0;
-}
+              <pre class="inc-code"><code>// Raw charset entropy assumes uniform random selection (entropy != password strength)
+const rawEntropy = calcRawEntropy(pw);
 
-// Expected brute-force time across attacker hardware tiers (1K/s -&gt; 100B/s)
-function crackSeconds(entropy, guessesPerSecond) {
-  return Math.pow(2, entropy) / (2 * guessesPerSecond);
-}</code></pre>
+// Effective strength penalizes leetspeak dictionary words, keyboard walks &amp; predictable suffixes
+let effectiveEntropy = rawEntropy;
+if (dictRisk === 'high') effectiveEntropy = Math.min(effectiveEntropy, 12);
+else if (dictRisk === 'elevated') effectiveEntropy = Math.min(effectiveEntropy, 28);
+if (keyboardWalk) effectiveEntropy = Math.min(effectiveEntropy, 16);
+if (suffixTrap) effectiveEntropy = Math.max(10, effectiveEntropy - 14);
+
+// Theoretical search estimate under explicit KDF / hardware rate assumptions
+const theoreticalSeconds = Math.pow(2, effectiveEntropy) / (2 * guessesPerSecond);</code></pre>
             </div>
 
             <div class="proj-links">
@@ -300,6 +324,20 @@ function crackSeconds(entropy, guessesPerSecond) {
 
   <script src="script.js"></script>
   <script>
+    // Shared DoS guardrails across log tools
+    const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5 MB
+    const MAX_LINES = 50000;
+    const MAX_LINE_LENGTH = 4096;
+
+    function setBoxNotice(container, text, isError) {
+      container.replaceChildren();
+      const div = document.createElement("div");
+      div.className = isError ? "itg-error" : "itg-empty";
+      div.textContent = text;
+      container.appendChild(div);
+    }
+
+    // ===== Project 01: Incident Timeline Generator (DOM-XSS Safe + Input Bounded) =====
     (function () {
       const SAMPLE_LOGS = [
         "[2026-03-15T14:32:49Z] ERROR [api-gateway] HTTP 503 Service Unavailable on POST /api/v2/invoices (142 requests failed)",
@@ -311,12 +349,12 @@ function crackSeconds(entropy, guessesPerSecond) {
       ].join("\n");
 
       const TIMESTAMP_PATTERNS = [
-        /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
-        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
-        /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
+        /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?\]/,
+        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?/,
+        /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:\s*UTC)?/i,
         /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
         /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
-        /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
+        /\b\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?\b/,
       ];
 
       const LEVEL_PATTERNS = {
@@ -373,53 +411,96 @@ function crackSeconds(entropy, guessesPerSecond) {
         return `+${m}m ${s}s`;
       }
 
-      function escapeHtml(str) {
-        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
-
       function renderTimeline() {
-        const rawText = inputEl.value.trim();
-        if (!rawText) {
-          outputEl.innerHTML = '<div class="itg-empty">Paste raw logs above and click Generate Timeline.</div>';
+        const rawValue = inputEl.value;
+        if (rawValue.length > MAX_LOG_SIZE) {
+          setBoxNotice(outputEl, "Input exceeds the maximum supported size (5 MB / 50,000 lines).", true);
           statsEl.textContent = "";
           return;
         }
+
+        const rawText = rawValue.trim();
+        if (!rawText) {
+          setBoxNotice(outputEl, "Paste raw logs above and click Generate Timeline.", false);
+          statsEl.textContent = "";
+          return;
+        }
+
         const lines = rawText.split("\n");
+        if (lines.length > MAX_LINES) {
+          setBoxNotice(outputEl, "Input exceeds the maximum supported size (50,000 lines limit).", true);
+          statsEl.textContent = "";
+          return;
+        }
+
         const events = [];
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const ts = extractTimestamp(line);
-          if (!ts) continue;
+        let skipped = 0;
+        for (const rawLine of lines) {
+          if (!rawLine.trim()) continue;
+          const safeLine = rawLine.length > MAX_LINE_LENGTH ? rawLine.slice(0, MAX_LINE_LENGTH) + " [truncated]" : rawLine;
+          const ts = extractTimestamp(safeLine);
+          if (!ts) {
+            skipped++;
+            continue;
+          }
           events.push({
             time: ts.parsed,
-            message: stripTimestamp(line, ts.raw) || line.trim(),
-            level: detectLevel(line)
+            message: stripTimestamp(safeLine, ts.raw) || safeLine.trim(),
+            level: detectLevel(safeLine)
           });
         }
+
         if (events.length === 0) {
-          outputEl.innerHTML = '<div class="itg-empty">No valid timestamps detected in input.</div>';
+          setBoxNotice(outputEl, "No valid timestamps detected in input.", false);
           statsEl.textContent = "";
           return;
         }
+
         events.sort((a, b) => a.time - b.time);
-        const skipped = lines.filter((l) => l.trim() && !extractTimestamp(l)).length;
         statsEl.textContent = `${events.length} events sorted${skipped ? ` (${skipped} skipped)` : ""}`;
 
-        outputEl.innerHTML = events.map((ev, i) => {
+        outputEl.replaceChildren();
+        events.forEach((ev, i) => {
           const prev = i > 0 ? events[i - 1] : null;
           const delta = prev ? ev.time - prev.time : 0;
           const notable = delta > 30000;
           const timeLabel = ev.time.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
-          return `<div class="itg-item lvl-${ev.level}">
-            <div class="itg-time">${timeLabel}</div>
-            <div class="itg-axis"><div class="itg-dot"></div><div class="itg-line"></div></div>
-            <div class="itg-body">
-              <span class="itg-badge lvl-${ev.level}">${ev.level}</span>
-              <span class="itg-msg">${escapeHtml(ev.message)}</span>
-              ${delta > 0 ? `<div class="itg-delta${notable ? " notable" : ""}">${formatDelta(delta)} since previous event${notable ? " ⚠" : ""}</div>` : ""}
-            </div>
-          </div>`;
-        }).join("");
+
+          const item = document.createElement("div");
+          item.className = `itg-item lvl-${ev.level}`;
+
+          const timeDiv = document.createElement("div");
+          timeDiv.className = "itg-time";
+          timeDiv.textContent = timeLabel;
+
+          const axisDiv = document.createElement("div");
+          axisDiv.className = "itg-axis";
+          const dot = document.createElement("div");
+          dot.className = "itg-dot";
+          const lineEl = document.createElement("div");
+          lineEl.className = "itg-line";
+          axisDiv.append(dot, lineEl);
+
+          const bodyDiv = document.createElement("div");
+          bodyDiv.className = "itg-body";
+          const badge = document.createElement("span");
+          badge.className = `itg-badge lvl-${ev.level}`;
+          badge.textContent = ev.level;
+          const msg = document.createElement("span");
+          msg.className = "itg-msg";
+          msg.textContent = ev.message;
+          bodyDiv.append(badge, msg);
+
+          if (delta > 0) {
+            const deltaDiv = document.createElement("div");
+            deltaDiv.className = `itg-delta${notable ? " notable" : ""}`;
+            deltaDiv.textContent = `${formatDelta(delta)} since previous event${notable ? " ⚠" : ""}`;
+            bodyDiv.appendChild(deltaDiv);
+          }
+
+          item.append(timeDiv, axisDiv, bodyDiv);
+          outputEl.appendChild(item);
+        });
       }
 
       document.getElementById("itgGenerateBtn").addEventListener("click", renderTimeline);
@@ -429,19 +510,18 @@ function crackSeconds(entropy, guessesPerSecond) {
       });
       document.getElementById("itgClearBtn").addEventListener("click", () => {
         inputEl.value = "";
-        outputEl.innerHTML = '<div class="itg-empty">Paste raw logs above (or click Reset Sample Logs) and click Generate Timeline.</div>';
+        setBoxNotice(outputEl, "Paste raw logs above (or click Reset Sample Logs) and click Generate Timeline.", false);
         statsEl.textContent = "";
       });
       inputEl.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") renderTimeline();
       });
 
-      // Preload sample out-of-order incident logs so visitors immediately see it working live
       inputEl.value = SAMPLE_LOGS;
       renderTimeline();
     })();
 
-    // ===== Project 02: Security Log Analyzer Live Demo =====
+    // ===== Project 02: Security Log Analyzer (DOM-XSS Safe + Input Bounded) =====
     (function () {
       const SAMPLE_SEC_LOG = [
         "Nov 30 03:11:58 server sshd[1001]: Failed password for root from 203.0.113.42 port 51234 ssh2",
@@ -516,25 +596,56 @@ function crackSeconds(entropy, guessesPerSecond) {
         return m ? parseInt(m[1] || m[2], 10) : null;
       }
 
-      function esc(s) {
-        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
+      const HL_REGEX = /(\b\d{1,3}(?:\.\d{1,3}){3}\b|Failed password|Accepted password|Invalid user|COMMAND=\S+|DPT=\d+|UFW BLOCK)/g;
 
-      function hlLine(line) {
-        return esc(line).replace(
-          /(\b\d{1,3}(?:\.\d{1,3}){3}\b|Failed password|Accepted password|Invalid user|COMMAND=\S+|DPT=\d+|UFW BLOCK)/g,
-          '<span class="hl">$1</span>'
-        );
+      function appendSafeHighlighted(parent, line) {
+        let lastIdx = 0;
+        HL_REGEX.lastIndex = 0;
+        let m;
+        while ((m = HL_REGEX.exec(line)) !== null) {
+          if (m.index > lastIdx) {
+            parent.appendChild(document.createTextNode(line.slice(lastIdx, m.index)));
+          }
+          const span = document.createElement("span");
+          span.className = "hl";
+          span.textContent = m[0];
+          parent.appendChild(span);
+          lastIdx = HL_REGEX.lastIndex;
+        }
+        if (lastIdx < line.length) {
+          parent.appendChild(document.createTextNode(line.slice(lastIdx)));
+        }
       }
 
       function runSla() {
-        const raw = slaInput.value.trim();
-        if (!raw) {
+        const rawVal = slaInput.value;
+        if (rawVal.length > MAX_LOG_SIZE) {
           slaSummary.style.display = "none";
-          slaOutput.innerHTML = '<div class="itg-empty">Paste security logs above and click Analyze Logs.</div>';
+          setBoxNotice(slaOutput, "Input exceeds the maximum supported size (5 MB / 50,000 lines).", true);
           return;
         }
-        const entries = raw.split("\n").filter((r) => r.trim()).map((r) => ({ raw: r, time: parseTs(r) }));
+
+        const raw = rawVal.trim();
+        if (!raw) {
+          slaSummary.style.display = "none";
+          setBoxNotice(slaOutput, "Paste security logs above and click Analyze Logs.", false);
+          return;
+        }
+
+        const rawLines = raw.split("\n");
+        if (rawLines.length > MAX_LINES) {
+          slaSummary.style.display = "none";
+          setBoxNotice(slaOutput, "Input exceeds the maximum supported size (50,000 lines limit).", true);
+          return;
+        }
+
+        const entries = rawLines
+          .filter((r) => r.trim())
+          .map((r) => {
+            const safe = r.length > MAX_LINE_LENGTH ? r.slice(0, MAX_LINE_LENGTH) + " [truncated]" : r;
+            return { raw: safe, time: parseTs(safe) };
+          });
+
         const alerts = [];
 
         // 1. Brute Force
@@ -627,8 +738,7 @@ function crackSeconds(entropy, guessesPerSecond) {
         });
 
         // 5. Unknown User
-        const unk = entries.filter((e) => /invalid user|unknown user|user not found/i.test(e.raw));
-        unk.forEach((e) => {
+        entries.filter((e) => /invalid user|unknown user|user not found/i.test(e.raw)).forEach((e) => {
           const u = getUser(e.raw) || "unknown", ip = getIP(e.raw) || "unknown";
           alerts.push({
             severity: "medium",
@@ -642,24 +752,50 @@ function crackSeconds(entropy, guessesPerSecond) {
         const order = { high: 0, medium: 1, low: 2 };
         alerts.sort((a, b) => order[a.severity] - order[b.severity]);
 
-        document.getElementById("slaTotal").textContent = alerts.length;
-        document.getElementById("slaHigh").textContent = alerts.filter((a) => a.severity === "high").length;
-        document.getElementById("slaMed").textContent = alerts.filter((a) => a.severity === "medium").length;
-        document.getElementById("slaLow").textContent = alerts.filter((a) => a.severity === "low").length;
+        document.getElementById("slaTotal").textContent = String(alerts.length);
+        document.getElementById("slaHigh").textContent = String(alerts.filter((a) => a.severity === "high").length);
+        document.getElementById("slaMed").textContent = String(alerts.filter((a) => a.severity === "medium").length);
+        document.getElementById("slaLow").textContent = String(alerts.filter((a) => a.severity === "low").length);
         slaSummary.style.display = "grid";
 
-        slaOutput.innerHTML = alerts.length === 0
-          ? '<div class="itg-empty">No suspicious security patterns detected.</div>'
-          : alerts.map((a) => `
-            <div class="sla-alert sev-${a.severity}">
-              <div class="sla-head">
-                <span class="sla-badge sev-${a.severity}">${a.severity}</span>
-                <span class="sla-title">${esc(a.title)}</span>
-              </div>
-              <div class="sla-why">${esc(a.why)}</div>
-              <div class="sla-ev">${a.evidence.map(hlLine).join("<br>")}</div>
-              <div class="sla-meta">${esc(a.meta)}</div>
-            </div>`).join("");
+        slaOutput.replaceChildren();
+        if (alerts.length === 0) {
+          setBoxNotice(slaOutput, "No suspicious security patterns detected.", false);
+          return;
+        }
+
+        alerts.forEach((a) => {
+          const card = document.createElement("div");
+          card.className = `sla-alert sev-${a.severity}`;
+
+          const head = document.createElement("div");
+          head.className = "sla-head";
+          const badge = document.createElement("span");
+          badge.className = `sla-badge sev-${a.severity}`;
+          badge.textContent = a.severity;
+          const title = document.createElement("span");
+          title.className = "sla-title";
+          title.textContent = a.title;
+          head.append(badge, title);
+
+          const why = document.createElement("div");
+          why.className = "sla-why";
+          why.textContent = a.why;
+
+          const evDiv = document.createElement("div");
+          evDiv.className = "sla-ev";
+          a.evidence.forEach((evLine, idx) => {
+            if (idx > 0) evDiv.appendChild(document.createElement("br"));
+            appendSafeHighlighted(evDiv, evLine);
+          });
+
+          const meta = document.createElement("div");
+          meta.className = "sla-meta";
+          meta.textContent = a.meta;
+
+          card.append(head, why, evDiv, meta);
+          slaOutput.appendChild(card);
+        });
       }
 
       document.getElementById("slaAnalyzeBtn").addEventListener("click", runSla);
@@ -670,24 +806,26 @@ function crackSeconds(entropy, guessesPerSecond) {
       document.getElementById("slaClearBtn").addEventListener("click", () => {
         slaInput.value = "";
         slaSummary.style.display = "none";
-        slaOutput.innerHTML = '<div class="itg-empty">Paste security logs above (or click Reset Sample Logs) and click Analyze Logs.</div>';
+        setBoxNotice(slaOutput, "Paste security logs above (or click Reset Sample Logs) and click Analyze Logs.", false);
       });
 
       slaInput.value = SAMPLE_SEC_LOG;
       runSla();
     })();
 
-    // ===== Project 03: Password Strength Checker Live Demo =====
+    // ===== Project 03: Password Strength Checker (4-Dimension Model + Zero Exfiltration) =====
     (function () {
-      const COMMON_PWS = new Set([
-        "password","password1","password123","123456","12345678","1234567890",
-        "qwerty","qwerty123","abc123","letmein","welcome","admin","admin123",
-        "iloveyou","monkey","dragon","master","sunshine","passw0rd","p@ssword",
-        "p@ssw0rd","password!","password1!","changeme","test","test123","guest"
-      ]);
+      const MAX_PW_LEN = 256;
+      const COMMON_WORDS = [
+        "password","welcome","admin","administrator","letmein","iloveyou","monkey",
+        "dragon","master","sunshine","princess","football","shadow","superman",
+        "hunter","baseball","trustno","changeme","secret","company","service",
+        "support","security","summer","winter","spring","autumn","october","november",
+        "december","brazil","qwerty","test","guest","login","access"
+      ];
       const KB_WALKS = [
         "qwerty","qwertyuiop","asdfgh","asdfghjkl","zxcvbn","zxcvbnm",
-        "1234567890","0987654321","qazwsx","wsxedc","edcrfv","password","abc","abcd"
+        "123456","1234567890","0987654321","qazwsx","wsxedc","edcrfv","abcdef"
       ];
 
       const pwInput = document.getElementById("pwDemoInput");
@@ -695,17 +833,38 @@ function crackSeconds(entropy, guessesPerSecond) {
       const pwMeter = document.getElementById("pwDemoMeter");
       const pwLabel = document.getElementById("pwDemoLabel");
       const pwEntropy = document.getElementById("pwDemoEntropy");
+      const pwDims = document.getElementById("pwDemoDims");
       const pwIssues = document.getElementById("pwDemoIssues");
+      const pwCrackWrap = document.getElementById("pwCrackWrap");
       const pwCracks = document.getElementById("pwDemoCracks");
       if (!pwInput || !pwMeter) return;
 
-      function calcEnt(pw) {
+      function normalizeLeet(s) {
+        return s.toLowerCase()
+          .replace(/@/g, "a")
+          .replace(/0/g, "o")
+          .replace(/[1!]/g, "i")
+          .replace(/3/g, "e")
+          .replace(/[\$5]/g, "s")
+          .replace(/7/g, "t");
+      }
+
+      function calcRawEnt(pw) {
         let pool = 0;
         if (/[a-z]/.test(pw)) pool += 26;
         if (/[A-Z]/.test(pw)) pool += 26;
         if (/[0-9]/.test(pw)) pool += 10;
         if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
         return pool ? Math.floor(pw.length * Math.log2(pool)) : 0;
+      }
+
+      function checkDictRisk(pw) {
+        const lower = pw.toLowerCase();
+        const deleet = normalizeLeet(pw);
+        const stripped = deleet.replace(/^[^a-z]+|[^a-z]+$/g, "");
+        if (COMMON_WORDS.includes(lower) || COMMON_WORDS.includes(deleet)) return "high";
+        if (stripped.length >= 4 && COMMON_WORDS.some((w) => w.length >= 4 && (stripped === w || deleet.includes(w)))) return "elevated";
+        return "low";
       }
 
       function hasRepeat(pw) {
@@ -731,23 +890,34 @@ function crackSeconds(entropy, guessesPerSecond) {
       }
 
       function evalPw() {
-        const pw = pwInput.value;
+        const rawPw = pwInput.value;
+        const pw = rawPw.length > MAX_PW_LEN ? rawPw.slice(0, MAX_PW_LEN) : rawPw;
+
         if (!pw) {
           pwMeter.className = "pw-meter";
           pwLabel.textContent = "-";
           pwEntropy.textContent = "";
-          pwIssues.innerHTML = '<div class="itg-empty">Type a password above or click a sample button.</div>';
-          pwCracks.style.display = "none";
+          pwDims.style.display = "none";
+          pwCrackWrap.style.display = "none";
+          setBoxNotice(pwIssues, "Type a password above or click a sample button.", false);
           ["length","upper","lower","digits","special","norepeat","nocommon","nokeyboard"].forEach((k) => {
             document.getElementById("pwc-" + k).className = "pw-chk";
           });
           return;
         }
 
-        const ent = calcEnt(pw);
-        const common = COMMON_PWS.has(pw.toLowerCase());
+        const rawEnt = calcRawEnt(pw);
+        const dictRisk = checkDictRisk(pw);
         const kb = KB_WALKS.some((w) => pw.toLowerCase().includes(w));
         const rep = hasRepeat(pw);
+        const suffixTrap = /(?:19|20)\d{2}[!@#$%^&*]?$|(?:123|1234|12345)[!@#$%^&*]?$/.test(pw);
+
+        let effEnt = rawEnt;
+        if (dictRisk === "high") effEnt = Math.min(effEnt, 12);
+        else if (dictRisk === "elevated") effEnt = Math.min(effEnt, 28);
+        if (kb) effEnt = Math.min(effEnt, 16);
+        if (rep) effEnt = Math.floor(effEnt * 0.55);
+        if (suffixTrap) effEnt = Math.max(10, effEnt - 14);
 
         const checks = {
           length: pw.length >= 12,
@@ -756,7 +926,7 @@ function crackSeconds(entropy, guessesPerSecond) {
           digits: /[0-9]/.test(pw),
           special: /[^a-zA-Z0-9]/.test(pw),
           norepeat: !rep,
-          nocommon: !common,
+          nocommon: dictRisk === "low",
           nokeyboard: !kb
         };
 
@@ -765,42 +935,105 @@ function crackSeconds(entropy, guessesPerSecond) {
         });
 
         let score = 0;
-        if (!common && !kb) {
-          const passed = Object.values(checks).filter(Boolean).length;
-          if (ent >= 80 && passed >= 7) score = 4;
-          else if (ent >= 60 && passed >= 5) score = 3;
-          else if (ent >= 40 && passed >= 3) score = 2;
-          else if (ent >= 20) score = 1;
+        if (dictRisk === "high" || (kb && pw.length < 14)) {
+          score = 0;
+        } else if (effEnt >= 75 && dictRisk === "low" && !kb && !rep) {
+          score = 4;
+        } else if (effEnt >= 58 && dictRisk === "low") {
+          score = 3;
+        } else if (effEnt >= 38) {
+          score = 2;
+        } else if (effEnt >= 22) {
+          score = 1;
         }
 
         const labels = ["Very Weak", "Weak", "Fair", "Strong", "Very Strong"];
         pwMeter.className = `pw-meter sc-${score}`;
         pwLabel.textContent = labels[score];
-        pwEntropy.textContent = `${ent} bits entropy`;
+        pwEntropy.textContent = `${rawEnt}b raw / ${effEnt}b effective`;
+
+        pwDims.style.display = "grid";
+        document.getElementById("pwdEntVal").textContent = `${rawEnt}b raw (${effEnt}b eff.)`;
+
+        const pats = [];
+        if (kb) pats.push("Keyboard walk");
+        if (rep) pats.push("Repetition");
+        if (suffixTrap) pats.push("Predictable suffix");
+        const patEl = document.getElementById("pwdPatVal");
+        patEl.textContent = pats.length ? pats.join(", ") : "Clean";
+        patEl.className = `pw-dim-val ${pats.length ? "risk-med" : "risk-low"}`;
+
+        const dictEl = document.getElementById("pwdDictVal");
+        dictEl.textContent = dictRisk === "high" ? "High (dictionary word)" : (dictRisk === "elevated" ? "Elevated (word + affix)" : "Low");
+        dictEl.className = `pw-dim-val ${dictRisk === "high" ? "risk-high" : (dictRisk === "elevated" ? "risk-med" : "risk-low")}`;
+
+        const ovEl = document.getElementById("pwdOvVal");
+        ovEl.textContent = labels[score];
+        ovEl.className = `pw-dim-val ${score <= 1 ? "risk-high" : (score === 2 ? "risk-med" : "risk-low")}`;
 
         const issues = [];
-        if (common) issues.push({ sev: "high", title: "Breached dictionary password", why: "Appears in common breach wordlists and cracks instantaneously." });
-        if (kb) issues.push({ sev: "high", title: "Keyboard walk pattern", why: "Sequential keys (e.g., qwerty, 1234) are tested first in rule-based attacks." });
-        if (rep) issues.push({ sev: "high", title: "Repeating character sequence", why: "Repeated sequences drastically reduce effective search space." });
-        if (pw.length < 12) issues.push({ sev: pw.length < 8 ? "high" : "medium", title: `Short length (${pw.length} chars)`, why: "12+ characters recommended to resist modern GPU brute-forcing." });
-        if (!checks.special) issues.push({ sev: "low", title: "No special symbols", why: "Adding symbols expands the character pool from 62 to 94." });
+        if (dictRisk === "high") {
+          issues.push({ sev: "high", title: "Dictionary / leetspeak password", why: "Known dictionary words and common substitutions are exhausted first in rule-based attacks." });
+        } else if (dictRisk === "elevated") {
+          issues.push({ sev: "high", title: "Predictable base word + suffix (Entropy != Strength)", why: `Raw math shows ${rawEnt} bits, but rule/mask attacks crack common words + years/digits/symbols rapidly.` });
+        }
+        if (kb) issues.push({ sev: "high", title: "Keyboard walk sequence", why: "Sequential keys (e.g., qwerty, 123456) drastically reduce real-world search space." });
+        if (rep) issues.push({ sev: "medium", title: "Repeating character sequence", why: "Repeated sequences reduce effective randomness." });
+        if (pw.length < 12) issues.push({ sev: pw.length < 8 ? "high" : "medium", title: `Short length (${pw.length} chars)`, why: "Use 12+ random characters or a multi-word random passphrase." });
 
-        pwIssues.innerHTML = issues.length === 0
-          ? '<div class="sla-alert sev-low"><div class="sla-title" style="color:#86efac;">Strong password: all 8 security checks passed.</div></div>'
-          : issues.map((i) => `<div class="sla-alert sev-${i.sev}"><div class="sla-head"><span class="sla-badge sev-${i.sev}">${i.sev}</span><span class="sla-title">${i.title}</span></div><div class="sla-why" style="margin-bottom:0;">${i.why}</div></div>`).join("");
+        pwIssues.replaceChildren();
+        if (issues.length === 0 && score >= 3) {
+          const ok = document.createElement("div");
+          ok.className = "sla-alert sev-low";
+          const okTitle = document.createElement("div");
+          okTitle.className = "sla-title";
+          okTitle.style.color = "#86efac";
+          okTitle.textContent = "No structural weaknesses detected: high effective entropy.";
+          ok.appendChild(okTitle);
+          pwIssues.appendChild(ok);
+        } else {
+          issues.forEach((i) => {
+            const card = document.createElement("div");
+            card.className = `sla-alert sev-${i.sev}`;
+            const head = document.createElement("div");
+            head.className = "sla-head";
+            const badge = document.createElement("span");
+            badge.className = `sla-badge sev-${i.sev}`;
+            badge.textContent = i.sev;
+            const title = document.createElement("span");
+            title.className = "sla-title";
+            title.textContent = i.title;
+            head.append(badge, title);
+            const why = document.createElement("div");
+            why.className = "sla-why";
+            why.style.marginBottom = "0";
+            why.textContent = i.why;
+            card.append(head, why);
+            pwIssues.appendChild(card);
+          });
+        }
 
-        const effEnt = common ? 0 : (kb ? 10 : ent);
         const tiers = [
-          { n: "Online attack (1K/s)", g: 1e3 },
-          { n: "Offline hash (1M/s)", g: 1e6 },
-          { n: "GPU bcrypt (100M/s)", g: 1e8 },
-          { n: "High-speed GPU array (100B/s)", g: 1e11 }
+          { n: "Throttled online (1K/s)", g: 1e3 },
+          { n: "Slow KDF / bcrypt-10 (10K/s)", g: 1e4 },
+          { n: "Fast hash / single GPU (1B/s)", g: 1e9 },
+          { n: "Unsalted fast-hash array (100B/s)", g: 1e11 }
         ];
-        pwCracks.style.display = "grid";
-        pwCracks.innerHTML = tiers.map((t) => {
+        pwCrackWrap.style.display = "block";
+        pwCracks.replaceChildren();
+        tiers.forEach((t) => {
           const r = fmtCrack(Math.pow(2, effEnt) / (2 * t.g));
-          return `<div class="pw-crack-row"><span class="pw-crack-sc">${t.n}</span><span class="pw-crack-val ${r.c}">${r.t}</span></div>`;
-        }).join("");
+          const row = document.createElement("div");
+          row.className = "pw-crack-row";
+          const sc = document.createElement("span");
+          sc.className = "pw-crack-sc";
+          sc.textContent = t.n;
+          const val = document.createElement("span");
+          val.className = `pw-crack-val ${r.c}`;
+          val.textContent = r.t;
+          row.append(sc, val);
+          pwCracks.appendChild(row);
+        });
       }
 
       pwInput.addEventListener("input", evalPw);
@@ -818,10 +1051,11 @@ function crackSeconds(entropy, guessesPerSecond) {
         });
       });
 
-      pwInput.value = "Summer2026!";
+      pwInput.type = "text";
+      pwToggle.textContent = "hide";
+      pwInput.value = "Password123!";
       evalPw();
     })();
   </script>
 </body>
 </html>
-

@@ -13,7 +13,7 @@
     header p { margin-top: 0.4rem; font-size: 0.9rem; color: #94a3b8; }
     .back-link { font-size: 0.82rem; color: #94a3b8; text-decoration: none; border: 1px solid #2d3748; padding: 0.4rem 0.85rem; border-radius: 6px; transition: all 0.15s; }
     .back-link:hover { color: #f8fafc; border-color: #4f8ef7; }
-    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
     textarea { width: 100%; height: 220px; background: #1e2330; border: 1px solid #2d3748; border-radius: 8px; color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 0.82rem; padding: 1rem; resize: vertical; outline: none; transition: border-color 0.2s; }
     textarea:focus { border-color: #4f8ef7; }
     textarea::placeholder { color: #4a5568; }
@@ -23,12 +23,15 @@
     .btn-primary:hover { background: #3b7de8; }
     .btn-secondary { background: #2d3748; color: #cbd5e0; }
     .btn-secondary:hover { background: #374151; }
-    .stats { font-size: 0.82rem; color: #64748b; margin-left: auto; }
+    .stats { font-size: 0.82rem; color: #94a3b8; margin-left: auto; }
+    .limit-hint { font-size: 0.76rem; color: #64748b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
     .timeline { display: flex; flex-direction: column; gap: 0; }
-    .timeline-empty { text-align: center; padding: 3rem; color: #4a5568; font-size: 0.9rem; border: 1px dashed #2d3748; border-radius: 8px; }
+    .timeline-empty { text-align: center; padding: 2.5rem 1.5rem; color: #64748b; font-size: 0.9rem; border: 1px dashed #2d3748; border-radius: 8px; }
+    .timeline-error { text-align: center; padding: 1.2rem; color: #fca5a5; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 8px; font-size: 0.86rem; }
     .timeline-item { display: flex; gap: 1rem; position: relative; padding-bottom: 1.2rem; }
     .timeline-item:last-child { padding-bottom: 0; }
     .timeline-left { display: flex; flex-direction: column; align-items: flex-end; width: 155px; flex-shrink: 0; }
+    .timeline-axis { display: flex; flex-direction: column; align-items: center; }
     .timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: #4f8ef7; margin-top: 4px; flex-shrink: 0; position: relative; z-index: 1; }
     .timeline-item.level-error .timeline-dot { background: #f56565; }
     .timeline-item.level-warn .timeline-dot { background: #ed8936; }
@@ -45,8 +48,7 @@
     .badge-error { background: #7f1d1d; color: #fca5a5; }
     .badge-warn { background: #78350f; color: #fcd34d; }
     .badge-info { background: #1e3a5f; color: #93c5fd; }
-    .badge-debug { background: #1f2937; color: #9ca3af; }
-    .badge-other { background: #1f2937; color: #9ca3af; }
+    .badge-debug, .badge-other { background: #1f2937; color: #9ca3af; }
     .timeline-message { font-family: 'Courier New', monospace; font-size: 0.82rem; color: #cbd5e0; word-break: break-word; }
     .delta { font-size: 0.72rem; color: #64748b; margin-top: 0.25rem; }
     .delta.notable { color: #ed8936; font-weight: 600; }
@@ -61,7 +63,7 @@
 <header>
   <div>
     <h1>Incident Timeline Generator</h1>
-    <p>Paste raw logs below. Timestamps are detected automatically and events are sorted into a clean chronological timeline.</p>
+    <p>Paste raw logs below. Timestamps are detected locally and events are sorted chronologically.</p>
   </div>
   <a href="../../portfolio.html" class="back-link">← Back to Portfolio</a>
 </header>
@@ -73,10 +75,14 @@ Example:
 [2026-03-15T14:32:44Z] WARN  [db-pool] Active connections reached 92/100
 2026-03-15 14:32:03Z ERROR [checkout-svc] Upstream timeout calling payment-service (5000ms)
 2026-03-15T14:33:25Z FATAL [payment-service] Unhandled exception: ConnectionPoolExhaustedException"></textarea>
+  <div class="limit-hint">
+    <span>Processed 100% locally in your browser. No logs are stored or transmitted.</span>
+    <span>Maximum input: 5 MB / 50,000 lines (4,096 chars/line)</span>
+  </div>
   <div class="controls">
-    <button class="btn-primary" onclick="generate()">Generate Timeline</button>
-    <button class="btn-secondary" onclick="loadSample()">Load Sample Logs</button>
-    <button class="btn-secondary" onclick="clearAll()">Clear</button>
+    <button class="btn-primary" id="generateBtn" type="button">Generate Timeline</button>
+    <button class="btn-secondary" id="sampleBtn" type="button">Load Sample Logs</button>
+    <button class="btn-secondary" id="clearBtn" type="button">Clear</button>
     <span class="stats" id="stats"></span>
   </div>
   <div class="timeline" id="timeline">
@@ -84,6 +90,10 @@ Example:
   </div>
 </div>
 <script>
+  const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5 MB
+  const MAX_LINES = 50000;
+  const MAX_LINE_LENGTH = 4096;
+
   const SAMPLE_LOGS = [
     "[2026-03-15T14:32:49Z] ERROR [api-gateway] HTTP 503 Service Unavailable on POST /api/v2/invoices (142 requests failed)",
     "2026-03-15T14:31:12Z INFO  [deploy-bot] Release v4.8.2 deployed to prod-us-east",
@@ -94,12 +104,12 @@ Example:
   ].join("\n");
 
   const TIMESTAMP_PATTERNS = [
-    /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
-    /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
-    /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
+    /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?\]/,
+    /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?/,
+    /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:\s*UTC)?/i,
     /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}/,
     /\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}/,
-    /\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/,
+    /\b\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?\b/,
   ];
 
   const LEVEL_PATTERNS = {
@@ -151,58 +161,132 @@ Example:
     return `+${m}m ${s}s`;
   }
 
+  function showBoxMessage(container, text, isError) {
+    container.replaceChildren();
+    const div = document.createElement('div');
+    div.className = isError ? 'timeline-error' : 'timeline-empty';
+    div.textContent = text;
+    container.appendChild(div);
+  }
+
   function generate() {
-    const input = document.getElementById('logInput').value.trim();
+    const rawValue = document.getElementById('logInput').value;
     const container = document.getElementById('timeline');
     const stats = document.getElementById('stats');
+
+    if (rawValue.length > MAX_LOG_SIZE) {
+      showBoxMessage(container, 'Input exceeds the maximum supported size (5 MB / 50,000 lines).', true);
+      stats.textContent = '';
+      return;
+    }
+
+    const input = rawValue.trim();
     if (!input) {
-      container.innerHTML = '<div class="timeline-empty">Nothing to parse.</div>';
+      showBoxMessage(container, 'Nothing to parse.', false);
       stats.textContent = '';
       return;
     }
+
     const lines = input.split('\n');
-    const events = [];
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const ts = extractTimestamp(line);
-      if (!ts) continue;
-      const message = stripTimestamp(line, ts.raw) || line.trim();
-      const level = detectLevel(line);
-      events.push({ time: ts.parsed, timeRaw: ts.raw, message, level });
-    }
-    if (events.length === 0) {
-      container.innerHTML = '<div class="timeline-empty">No timestamps found.</div>';
+    if (lines.length > MAX_LINES) {
+      showBoxMessage(container, 'Input exceeds the maximum supported size (50,000 lines limit).', true);
       stats.textContent = '';
       return;
     }
+
+    const events = [];
+    let truncatedLines = 0;
+    let skipped = 0;
+
+    for (const rawLine of lines) {
+      if (!rawLine.trim()) continue;
+      const safeLine = rawLine.length > MAX_LINE_LENGTH
+        ? (truncatedLines++, rawLine.slice(0, MAX_LINE_LENGTH) + ' [truncated]')
+        : rawLine;
+      const ts = extractTimestamp(safeLine);
+      if (!ts) {
+        skipped++;
+        continue;
+      }
+      const message = stripTimestamp(safeLine, ts.raw) || safeLine.trim();
+      const level = detectLevel(safeLine);
+      events.push({ time: ts.parsed, message, level });
+    }
+
+    if (events.length === 0) {
+      showBoxMessage(container, 'No timestamps found.', false);
+      stats.textContent = '';
+      return;
+    }
+
     events.sort((a, b) => a.time - b.time);
-    const skipped = lines.filter(l => l.trim() && !extractTimestamp(l)).length;
-    stats.textContent = `${events.length} events parsed${skipped ? `, ${skipped} lines skipped` : ''}`;
-    const html = events.map((ev, i) => {
+    const notes = [];
+    if (skipped) notes.push(`${skipped} skipped`);
+    if (truncatedLines) notes.push(`${truncatedLines} truncated to 4,096 chars`);
+    stats.textContent = `${events.length} events parsed${notes.length ? ` (${notes.join(', ')})` : ''}`;
+
+    // Safe DOM construction using createElement & textContent (zero innerHTML with user input)
+    const list = document.createElement('div');
+    list.className = 'timeline';
+
+    events.forEach((ev, i) => {
       const prev = i > 0 ? events[i - 1] : null;
       const delta = prev ? ev.time - prev.time : 0;
       const notable = delta > 30000;
       const timeLabel = ev.time.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
-      return `<div class="timeline-item level-${ev.level}"><div class="timeline-left"><div class="timeline-time">${timeLabel}</div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-body"><span class="timeline-badge badge-${ev.level}">${ev.level}</span><span class="timeline-message">${escapeHtml(ev.message)}</span>${delta > 0 ? `<div class="delta${notable ? ' notable' : ''}">${formatDelta(delta)} since previous event${notable ? ' ⚠' : ''}</div>` : ''}</div></div>`;
-    }).join('');
-    container.innerHTML = `<div class="timeline">${html}</div>`;
+
+      const item = document.createElement('div');
+      item.className = `timeline-item level-${ev.level}`;
+
+      const left = document.createElement('div');
+      left.className = 'timeline-left';
+      const timeEl = document.createElement('div');
+      timeEl.className = 'timeline-time';
+      timeEl.textContent = timeLabel;
+      left.appendChild(timeEl);
+
+      const axis = document.createElement('div');
+      axis.className = 'timeline-axis';
+      const dot = document.createElement('div');
+      dot.className = 'timeline-dot';
+      const lineEl = document.createElement('div');
+      lineEl.className = 'timeline-line';
+      axis.append(dot, lineEl);
+
+      const body = document.createElement('div');
+      body.className = 'timeline-body';
+      const badge = document.createElement('span');
+      badge.className = `timeline-badge badge-${ev.level}`;
+      badge.textContent = ev.level;
+      const msg = document.createElement('span');
+      msg.className = 'timeline-message';
+      msg.textContent = ev.message;
+      body.append(badge, msg);
+
+      if (delta > 0) {
+        const deltaEl = document.createElement('div');
+        deltaEl.className = `delta${notable ? ' notable' : ''}`;
+        deltaEl.textContent = `${formatDelta(delta)} since previous event${notable ? ' ⚠' : ''}`;
+        body.appendChild(deltaEl);
+      }
+
+      item.append(left, axis, body);
+      list.appendChild(item);
+    });
+
+    container.replaceChildren(list);
   }
 
-  function loadSample() {
+  document.getElementById('generateBtn').addEventListener('click', generate);
+  document.getElementById('sampleBtn').addEventListener('click', () => {
     document.getElementById('logInput').value = SAMPLE_LOGS;
     generate();
-  }
-
-  function clearAll() {
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
     document.getElementById('logInput').value = '';
-    document.getElementById('timeline').innerHTML = '<div class="timeline-empty">Paste logs above (or click Load Sample Logs) and click Generate Timeline</div>';
+    showBoxMessage(document.getElementById('timeline'), 'Paste logs above (or click Load Sample Logs) and click Generate Timeline', false);
     document.getElementById('stats').textContent = '';
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
+  });
   document.getElementById('logInput').addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate();
   });

@@ -17,7 +17,7 @@
     }
 
     header {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto 2rem;
       border-bottom: 1px solid #1e2330;
       padding-bottom: 1.2rem;
@@ -58,11 +58,11 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 1.3rem;
     }
 
     .input-wrap {
@@ -102,11 +102,22 @@
 
     .toggle-btn:hover { color: #cbd5e1; }
 
+    .privacy-guarantee {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-left: 3px solid #48bb78;
+      border-radius: 6px;
+      padding: 0.5rem 0.8rem;
+      margin-top: -0.5rem;
+    }
+
     .preset-row {
       display: flex;
       gap: 0.6rem;
       flex-wrap: wrap;
-      margin-top: -0.7rem;
+      margin-top: -0.35rem;
     }
 
     .preset-btn {
@@ -149,13 +160,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .meter-label {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: #64748b;
-      transition: color 0.3s;
     }
 
     .meter-entropy {
@@ -164,7 +176,6 @@
       font-family: 'Courier New', monospace;
     }
 
-    /* Score colors */
     .score-0 .meter-segment:nth-child(1)     { background: #f56565; }
     .score-1 .meter-segment:nth-child(-n+2)  { background: #ed8936; }
     .score-2 .meter-segment:nth-child(-n+3)  { background: #ecc94b; }
@@ -176,6 +187,39 @@
     .score-2 .meter-label { color: #ecc94b; }
     .score-3 .meter-label { color: #48bb78; }
     .score-4 .meter-label { color: #38a169; }
+
+    /* 4-Dimension Assessment Grid (Entropy != Strength) */
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .dim-card {
+      background: #111827;
+      border: 1px solid #1e2330;
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .dim-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.2rem;
+    }
+
+    .dim-val {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .dim-val.risk-high { color: #f56565; }
+    .dim-val.risk-med  { color: #ed8936; }
+    .dim-val.risk-low  { color: #48bb78; }
 
     /* Checks */
     .checks {
@@ -189,12 +233,11 @@
       align-items: center;
       gap: 0.5rem;
       font-size: 0.82rem;
-      color: #4a5568;
+      color: #64748b;
       transition: color 0.2s;
     }
 
     .check-item.pass { color: #48bb78; }
-    .check-item.fail { color: #64748b; }
 
     .check-dot {
       width: 7px;
@@ -232,6 +275,16 @@
     .issue-text { color: #94a3b8; line-height: 1.5; }
     .issue-text strong { color: #f1f5f9; display: block; margin-bottom: 0.1rem; }
 
+    .clean-box {
+      text-align: center;
+      padding: 0.9rem;
+      color: #48bb78;
+      font-size: 0.84rem;
+      border: 1px solid #14532d;
+      border-radius: 8px;
+      background: #052e16;
+    }
+
     /* Crack time */
     .crack-time {
       background: #111827;
@@ -241,11 +294,18 @@
     }
 
     .crack-title {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.3rem;
+    }
+
+    .crack-disclaimer {
+      font-size: 0.74rem;
       color: #64748b;
       margin-bottom: 0.75rem;
+      line-height: 1.45;
     }
 
     .crack-grid {
@@ -279,17 +339,9 @@
       border-radius: 8px;
     }
 
-    .privacy-note {
-      font-size: 0.75rem;
-      color: #475569;
-      text-align: center;
-    }
-
-    .privacy-note span { color: #94a3b8; }
-
     @media (max-width: 600px) {
       body { padding: 1.2rem; }
-      .checks, .crack-grid { grid-template-columns: 1fr; }
+      .checks, .crack-grid, .dimensions-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -298,7 +350,7 @@
 <header>
   <div>
     <h1>Password <span>Strength Checker</span></h1>
-    <p>Real-time analysis based on charset entropy, pattern detection, and offline GPU attack models.</p>
+    <p>Separates raw charset entropy from structural predictability, dictionary risk, and brute-force assumptions.</p>
   </div>
   <a href="../../portfolio.html" class="back-link">← Back to Portfolio</a>
 </header>
@@ -306,18 +358,22 @@
 <div class="container">
 
   <div class="input-wrap">
-    <input type="password" id="pwInput" placeholder="Enter a password to analyze..." autocomplete="off" spellcheck="false" oninput="analyze()" />
-    <button class="toggle-btn" onclick="toggleVisibility()" id="toggleBtn">show</button>
+    <input type="password" id="pwInput" maxlength="256" placeholder="Enter a password to analyze (max 256 chars)..." autocomplete="off" spellcheck="false" />
+    <button class="toggle-btn" id="toggleBtn" type="button">show</button>
+  </div>
+
+  <div class="privacy-guarantee">
+    Your password never leaves your browser. No passwords are stored, logged, or transmitted.
   </div>
 
   <div class="preset-row">
-    <button class="preset-btn" type="button" onclick="tryPreset('qwerty123')">Test Weak Pattern</button>
-    <button class="preset-btn" type="button" onclick="tryPreset('Summer2026!')">Test Medium Password</button>
-    <button class="preset-btn" type="button" onclick="tryPreset('C3c!lia#Sec_UFRGS$92')">Test Strong Password</button>
+    <button class="preset-btn" type="button" data-sample="Password123!">Test "Password123!" (Entropy Trap)</button>
+    <button class="preset-btn" type="button" data-sample="Summer2026!">Test "Summer2026!"</button>
+    <button class="preset-btn" type="button" data-sample="k9#Qv7!mP2$xL8@rZ4">Test High-Entropy Random</button>
   </div>
 
   <div class="meter-wrap" id="meterWrap">
-    <div class="meter-bar-row" id="meterBar">
+    <div class="meter-bar-row">
       <div class="meter-segment"></div>
       <div class="meter-segment"></div>
       <div class="meter-segment"></div>
@@ -330,6 +386,25 @@
     </div>
   </div>
 
+  <div class="dimensions-grid" id="dimGrid" style="display:none">
+    <div class="dim-card">
+      <div class="dim-label">Estimated Entropy</div>
+      <div class="dim-val" id="dimEntropy">-</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-label">Pattern Analysis</div>
+      <div class="dim-val" id="dimPattern">-</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-label">Dictionary Risk</div>
+      <div class="dim-val" id="dimDict">-</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-label">Overall Assessment</div>
+      <div class="dim-val" id="dimOverall">-</div>
+    </div>
+  </div>
+
   <div class="checks" id="checks">
     <div class="check-item" id="chk-length"><div class="check-dot"></div>12+ characters</div>
     <div class="check-item" id="chk-upper"><div class="check-dot"></div>Uppercase letters</div>
@@ -337,7 +412,7 @@
     <div class="check-item" id="chk-digits"><div class="check-dot"></div>Numbers</div>
     <div class="check-item" id="chk-special"><div class="check-dot"></div>Special characters</div>
     <div class="check-item" id="chk-norepeat"><div class="check-dot"></div>No repeated patterns</div>
-    <div class="check-item" id="chk-nocommon"><div class="check-dot"></div>Not a common password</div>
+    <div class="check-item" id="chk-nocommon"><div class="check-dot"></div>Low dictionary risk</div>
     <div class="check-item" id="chk-nokeyboard"><div class="check-dot"></div>No keyboard walks</div>
   </div>
 
@@ -346,59 +421,61 @@
   </div>
 
   <div class="crack-time" id="crackSection" style="display:none">
-    <div class="crack-title">Estimated Time to Crack</div>
+    <div class="crack-title">Theoretical brute-force estimate under the selected assumptions</div>
+    <div class="crack-disclaimer">
+      Assumes uniform search over pattern-adjusted effective entropy without MFA or lockout. Actual resistance depends on hash/KDF cost (e.g., Argon2id/bcrypt vs. unsalted fast hash), salt, and hardware parallelization.
+    </div>
     <div class="crack-grid" id="crackGrid"></div>
   </div>
-
-  <div class="privacy-note"><span>All analysis runs locally in your browser.</span> Your password is never sent anywhere.</div>
 
 </div>
 
 <script>
-  const COMMON_PASSWORDS = new Set([
-    'password','password1','password123','123456','12345678','1234567890',
-    'qwerty','qwerty123','abc123','letmein','welcome','admin','admin123',
-    'iloveyou','monkey','dragon','master','sunshine','princess','football',
-    'shadow','superman','michael','jennifer','hunter','baseball','trustno1',
-    'passw0rd','p@ssword','p@ssw0rd','password!','password1!','changeme',
-    'test','test123','guest','user','login','access',
-  ]);
+  const MAX_PW_LENGTH = 256;
+
+  const COMMON_WORDS = [
+    'password','welcome','admin','administrator','letmein','iloveyou','monkey',
+    'dragon','master','sunshine','princess','football','shadow','superman',
+    'hunter','baseball','trustno','changeme','secret','company','service',
+    'support','security','summer','winter','spring','autumn','january','february',
+    'october','november','december','brazil','qwerty','test','guest','login','access'
+  ];
 
   const KEYBOARD_WALKS = [
     'qwerty','qwertyuiop','asdfgh','asdfghjkl','zxcvbn','zxcvbnm',
-    '1234567890','0987654321','qazwsx','wsxedc','edcrfv',
-    'password','abc','abcd','abcde','abcdef',
+    '123456','1234567890','0987654321','qazwsx','wsxedc','edcrfv','abcdef'
   ];
 
-  function toggleVisibility() {
-    const input = document.getElementById('pwInput');
-    const btn = document.getElementById('toggleBtn');
-    if (input.type === 'password') {
-      input.type = 'text';
-      btn.textContent = 'hide';
-    } else {
-      input.type = 'password';
-      btn.textContent = 'show';
-    }
+  function normalizeLeet(str) {
+    return str.toLowerCase()
+      .replace(/@/g, 'a')
+      .replace(/0/g, 'o')
+      .replace(/[1!]/g, 'i')
+      .replace(/3/g, 'e')
+      .replace(/[\$5]/g, 's')
+      .replace(/7/g, 't');
   }
 
-  function tryPreset(sample) {
-    const input = document.getElementById('pwInput');
-    const btn = document.getElementById('toggleBtn');
-    input.type = 'text';
-    btn.textContent = 'hide';
-    input.value = sample;
-    analyze();
-  }
-
-  function calcEntropy(pw) {
+  function calcRawEntropy(pw) {
     let charsetSize = 0;
     if (/[a-z]/.test(pw)) charsetSize += 26;
     if (/[A-Z]/.test(pw)) charsetSize += 26;
     if (/[0-9]/.test(pw)) charsetSize += 10;
     if (/[^a-zA-Z0-9]/.test(pw)) charsetSize += 32;
-    if (charsetSize === 0) return 0;
-    return Math.floor(pw.length * Math.log2(charsetSize));
+    return charsetSize ? Math.floor(pw.length * Math.log2(charsetSize)) : 0;
+  }
+
+  function detectDictionaryRisk(pw) {
+    const lower = pw.toLowerCase();
+    const deleet = normalizeLeet(pw);
+    const stripped = deleet.replace(/^[^a-z]+|[^a-z]+$/g, '');
+    if (COMMON_WORDS.includes(lower) || COMMON_WORDS.includes(deleet)) {
+      return { level: 'high', detail: 'Exact or leetspeak dictionary match' };
+    }
+    if (stripped.length >= 4 && COMMON_WORDS.some(w => w.length >= 4 && (stripped === w || deleet.includes(w)))) {
+      return { level: 'elevated', detail: 'Contains common dictionary word + predictable affix' };
+    }
+    return { level: 'low', detail: 'Low (no common base word)' };
   }
 
   function hasKeyboardWalk(pw) {
@@ -419,8 +496,8 @@
     return false;
   }
 
-  function isCommon(pw) {
-    return COMMON_PASSWORDS.has(pw.toLowerCase());
+  function hasPredictableSuffix(pw) {
+    return /(?:19|20)\d{2}[!@#$%^&*]?$|(?:123|1234|12345)[!@#$%^&*]?$/.test(pw);
   }
 
   function formatCrackTime(seconds) {
@@ -434,15 +511,13 @@
     return { label: 'centuries+', cls: 'strong' };
   }
 
-  function crackSeconds(entropy, guessesPerSecond) {
-    return Math.pow(2, entropy) / (2 * guessesPerSecond);
-  }
-
   function analyze() {
-    const pw = document.getElementById('pwInput').value;
+    const rawPw = document.getElementById('pwInput').value;
+    const pw = rawPw.length > MAX_PW_LENGTH ? rawPw.slice(0, MAX_PW_LENGTH) : rawPw;
     const meterWrap = document.getElementById('meterWrap');
     const meterLabel = document.getElementById('meterLabel');
     const meterEntropy = document.getElementById('meterEntropy');
+    const dimGrid = document.getElementById('dimGrid');
     const issuesEl = document.getElementById('issues');
     const crackSection = document.getElementById('crackSection');
     const crackGrid = document.getElementById('crackGrid');
@@ -451,16 +526,30 @@
       meterWrap.className = 'meter-wrap';
       meterLabel.textContent = '-';
       meterEntropy.textContent = '';
-      issuesEl.innerHTML = '<div class="empty-state">Start typing to analyze your password</div>';
+      dimGrid.style.display = 'none';
+      issuesEl.replaceChildren();
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Start typing to analyze your password';
+      issuesEl.appendChild(empty);
       crackSection.style.display = 'none';
       setAllChecks(false);
       return;
     }
 
-    const entropy = calcEntropy(pw);
-    const common = isCommon(pw);
+    const rawEntropy = calcRawEntropy(pw);
+    const dict = detectDictionaryRisk(pw);
     const keyboardWalk = hasKeyboardWalk(pw);
     const repeating = hasRepeatingPattern(pw);
+    const suffixTrap = hasPredictableSuffix(pw);
+
+    // Effective entropy penalizes non-random human patterns (entropy != password strength)
+    let effectiveEntropy = rawEntropy;
+    if (dict.level === 'high') effectiveEntropy = Math.min(effectiveEntropy, 12);
+    else if (dict.level === 'elevated') effectiveEntropy = Math.min(effectiveEntropy, 28);
+    if (keyboardWalk) effectiveEntropy = Math.min(effectiveEntropy, 16);
+    if (repeating) effectiveEntropy = Math.floor(effectiveEntropy * 0.55);
+    if (suffixTrap) effectiveEntropy = Math.max(10, effectiveEntropy - 14);
 
     const checks = {
       length:     pw.length >= 12,
@@ -469,145 +558,141 @@
       digits:     /[0-9]/.test(pw),
       special:    /[^a-zA-Z0-9]/.test(pw),
       norepeat:   !repeating,
-      nocommon:   !common,
+      nocommon:   dict.level === 'low',
       nokeyboard: !keyboardWalk,
     };
 
     Object.entries(checks).forEach(([key, pass]) => {
-      const el = document.getElementById(`chk-${key}`);
-      el.className = `check-item ${pass ? 'pass' : 'fail'}`;
+      document.getElementById(`chk-${key}`).className = `check-item ${pass ? 'pass' : 'fail'}`;
     });
 
     let score = 0;
-    if (common || keyboardWalk) {
+    if (dict.level === 'high' || (keyboardWalk && pw.length < 14)) {
       score = 0;
-    } else {
-      const passCount = Object.values(checks).filter(Boolean).length;
-      if (entropy >= 80 && passCount >= 7) score = 4;
-      else if (entropy >= 60 && passCount >= 5) score = 3;
-      else if (entropy >= 40 && passCount >= 3) score = 2;
-      else if (entropy >= 20) score = 1;
-      else score = 0;
+    } else if (effectiveEntropy >= 75 && dict.level === 'low' && !keyboardWalk && !repeating) {
+      score = 4;
+    } else if (effectiveEntropy >= 58 && dict.level === 'low') {
+      score = 3;
+    } else if (effectiveEntropy >= 38) {
+      score = 2;
+    } else if (effectiveEntropy >= 22) {
+      score = 1;
     }
 
     const labels = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
     meterWrap.className = `meter-wrap score-${score}`;
     meterLabel.textContent = labels[score];
-    meterEntropy.textContent = `${entropy} bits entropy`;
+    meterEntropy.textContent = `${rawEntropy}b raw / ${effectiveEntropy}b effective`;
 
+    // Populate 4-Dimension Assessment Grid
+    dimGrid.style.display = 'grid';
+    const dimEnt = document.getElementById('dimEntropy');
+    dimEnt.textContent = `${rawEntropy}b raw (${effectiveEntropy}b effective)`;
+    dimEnt.className = 'dim-val';
+
+    const patternsFound = [];
+    if (keyboardWalk) patternsFound.push('Keyboard walk');
+    if (repeating) patternsFound.push('Repetition');
+    if (suffixTrap) patternsFound.push('Year/sequence suffix');
+    const dimPat = document.getElementById('dimPattern');
+    dimPat.textContent = patternsFound.length ? patternsFound.join(', ') : 'No predictable sequence';
+    dimPat.className = `dim-val ${patternsFound.length ? 'risk-med' : 'risk-low'}`;
+
+    const dimDict = document.getElementById('dimDict');
+    dimDict.textContent = dict.level === 'high' ? 'High (breached word)' : (dict.level === 'elevated' ? 'Elevated (word + affix)' : 'Low');
+    dimDict.className = `dim-val ${dict.level === 'high' ? 'risk-high' : (dict.level === 'elevated' ? 'risk-med' : 'risk-low')}`;
+
+    const dimOv = document.getElementById('dimOverall');
+    dimOv.textContent = labels[score];
+    dimOv.className = `dim-val ${score <= 1 ? 'risk-high' : (score === 2 ? 'risk-med' : 'risk-low')}`;
+
+    // Build issues list using safe DOM nodes
     const issues = [];
-
-    if (common) {
-      issues.push({
-        sev: 'high',
-        title: 'Common password',
-        desc: 'This password appears in known breach databases and will be cracked instantly by dictionary attacks.',
-      });
+    if (dict.level === 'high') {
+      issues.push({ sev: 'high', title: 'Known dictionary / leetspeak password', desc: 'Even with capital letters or substitutions, dictionary words are tested first in rule-based attacks.' });
+    } else if (dict.level === 'elevated') {
+      issues.push({ sev: 'high', title: 'Predictable base word + suffix (Entropy != Strength)', desc: `Raw math shows ${rawEntropy} bits, but rule-based cracking (e.g., Hashcat mask/rule attacks) tests common words + years/digits/symbols in seconds.` });
     }
-
     if (keyboardWalk) {
-      issues.push({
-        sev: 'high',
-        title: 'Keyboard pattern detected',
-        desc: 'Sequences like "qwerty" or "123456" are among the first patterns tried in any attack.',
-      });
+      issues.push({ sev: 'high', title: 'Keyboard walk detected', desc: 'Adjacent key sequences (e.g., qwerty, 123456) drastically reduce real-world resistance.' });
     }
-
     if (repeating) {
-      issues.push({
-        sev: 'high',
-        title: 'Repeating pattern',
-        desc: 'Repeated characters or sequences (e.g. "aaa", "abcabc") significantly reduce effective entropy.',
-      });
+      issues.push({ sev: 'medium', title: 'Repeating sequence', desc: 'Repeated characters or chunks reduce effective search space.' });
+    }
+    if (pw.length < 12) {
+      issues.push({ sev: pw.length < 8 ? 'high' : 'medium', title: `Short length (${pw.length} characters)`, desc: 'Use 12+ random characters or a multi-word random passphrase.' });
     }
 
-    if (pw.length < 8) {
-      issues.push({
-        sev: 'high',
-        title: 'Too short',
-        desc: `${pw.length} characters. Modern GPUs can brute-force short passwords in seconds. Use at least 12.`,
-      });
-    } else if (pw.length < 12) {
-      issues.push({
-        sev: 'medium',
-        title: 'Short password',
-        desc: `${pw.length} characters. 12+ is recommended. Each extra character multiplies the search space exponentially.`,
-      });
-    }
-
-    if (!checks.upper || !checks.lower) {
-      issues.push({
-        sev: 'medium',
-        title: 'Missing case variety',
-        desc: 'Using both uppercase and lowercase letters increases the character set from 26 to 52.',
-      });
-    }
-
-    if (!checks.digits && !checks.special) {
-      issues.push({
-        sev: 'medium',
-        title: 'No numbers or special characters',
-        desc: 'Adding numbers and symbols expands the character set and raises entropy significantly.',
-      });
-    } else if (!checks.special) {
-      issues.push({
-        sev: 'low',
-        title: 'No special characters',
-        desc: 'Adding symbols (!@#$%^&*) expands the charset from ~62 to ~94 characters.',
-      });
-    }
-
+    issuesEl.replaceChildren();
     if (issues.length === 0 && score >= 3) {
-      issuesEl.innerHTML = `
-        <div style="text-align:center;padding:1rem;color:#48bb78;font-size:0.85rem;border:1px solid #14532d;border-radius:8px;background:#052e16;">
-          No major issues detected. This is a strong password.
-        </div>`;
+      const ok = document.createElement('div');
+      ok.className = 'clean-box';
+      ok.textContent = 'No structural weaknesses detected. High effective entropy.';
+      issuesEl.appendChild(ok);
     } else {
-      const sevOrder = { high: 0, medium: 1, low: 2 };
-      issues.sort((a, b) => sevOrder[a.sev] - sevOrder[b.sev]);
-      issuesEl.innerHTML = issues.map(i => `
-        <div class="issue-item issue-${i.sev}">
-          <div class="issue-text">
-            <strong>${escapeHtml(i.title)}</strong>
-            ${escapeHtml(i.desc)}
-          </div>
-        </div>
-      `).join('');
+      issues.forEach(i => {
+        const item = document.createElement('div');
+        item.className = `issue-item issue-${i.sev}`;
+        const txt = document.createElement('div');
+        txt.className = 'issue-text';
+        const st = document.createElement('strong');
+        st.textContent = i.title;
+        txt.append(st, document.createTextNode(i.desc));
+        item.appendChild(txt);
+        issuesEl.appendChild(item);
+      });
     }
 
-    const effectiveEntropy = common ? 0 : (keyboardWalk ? 10 : entropy);
     const scenarios = [
-      { label: 'Online attack (1K/s)',        gps: 1e3 },
-      { label: 'Offline slow hash (1M/s)',    gps: 1e6 },
-      { label: 'GPU cluster bcrypt (100M/s)', gps: 1e8 },
-      { label: 'High-speed GPU array (100B/s)', gps: 1e11 },
+      { label: 'Throttled online (1K/s)',           gps: 1e3 },
+      { label: 'Slow KDF / bcrypt-10 (10K/s)',      gps: 1e4 },
+      { label: 'Fast hash / single GPU (1B/s)',     gps: 1e9 },
+      { label: 'Unsalted fast hash array (100B/s)', gps: 1e11 },
     ];
 
-    crackGrid.innerHTML = scenarios.map(s => {
-      const secs = crackSeconds(effectiveEntropy, s.gps);
+    crackGrid.replaceChildren();
+    scenarios.forEach(s => {
+      const secs = Math.pow(2, effectiveEntropy) / (2 * s.gps);
       const { label: timeLabel, cls } = formatCrackTime(secs);
-      return `
-        <div class="crack-row">
-          <span class="crack-scenario">${s.label}</span>
-          <span class="crack-value ${cls}">${timeLabel}</span>
-        </div>`;
-    }).join('');
+      const row = document.createElement('div');
+      row.className = 'crack-row';
+      const sc = document.createElement('span');
+      sc.className = 'crack-scenario';
+      sc.textContent = s.label;
+      const val = document.createElement('span');
+      val.className = `crack-value ${cls}`;
+      val.textContent = timeLabel;
+      row.append(sc, val);
+      crackGrid.appendChild(row);
+    });
 
     crackSection.style.display = 'block';
   }
 
   function setAllChecks(pass) {
     ['length','upper','lower','digits','special','norepeat','nocommon','nokeyboard'].forEach(key => {
-      const el = document.getElementById(`chk-${key}`);
-      el.className = `check-item ${pass ? 'pass' : 'fail'}`;
+      document.getElementById(`chk-${key}`).className = `check-item ${pass ? 'pass' : 'fail'}`;
     });
   }
 
-  function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
+  document.getElementById('pwInput').addEventListener('input', analyze);
+  document.getElementById('toggleBtn').addEventListener('click', () => {
+    const input = document.getElementById('pwInput');
+    const btn = document.getElementById('toggleBtn');
+    const hidden = input.type === 'password';
+    input.type = hidden ? 'text' : 'password';
+    btn.textContent = hidden ? 'hide' : 'show';
+  });
+  document.querySelectorAll('[data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('pwInput');
+      input.type = 'text';
+      document.getElementById('toggleBtn').textContent = 'hide';
+      input.value = btn.getAttribute('data-sample');
+      analyze();
+    });
+  });
 </script>
 
 </body>
 </html>
-
