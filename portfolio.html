@@ -231,10 +231,9 @@ const allAlerts = [
 
           <div class="body text">
             <p>
-              Real-time client-side password security analyzer that computes bit-entropy
-              across character pools, detects structural weaknesses (breached dictionary
-              entries, keyboard walks, and cyclic repetitions), and models expected
-              time-to-crack from throttled online attacks up to nation-state GPU clusters.
+              Client-side password security analyzer that estimates entropy, identifies
+              common structural weaknesses, and models resistance against different attack
+              scenarios.
             </p>
 
             <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
@@ -810,7 +809,7 @@ function crackSeconds(entropy, guessesPerSecond) {
           { n: "Online attack (1K/s)", g: 1e3 },
           { n: "Offline hash (1M/s)", g: 1e6 },
           { n: "GPU bcrypt (100M/s)", g: 1e8 },
-          { n: "Nation-state GPU (100B/s)", g: 1e11 }
+          { n: "High-speed GPU array (100B/s)", g: 1e11 }
         ];
         pwCracks.style.display = "grid";
         pwCracks.innerHTML = tiers.map((t) => {
