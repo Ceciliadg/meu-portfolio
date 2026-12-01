@@ -54,17 +54,17 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
   });
 });
 
-// ===== Abas de diagnóstico técnico no Playbook de P1 =====
-document.querySelectorAll(".p1-tab").forEach((tab) => {
+// ===== Abas de diagnóstico técnico e demonstrações =====
+document.querySelectorAll(".inc-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
-    const container = tab.closest(".p1-diagnostico");
+    const container = tab.closest(".inc-diagnostico");
     if (!container) return;
     const alvoId = tab.getAttribute("data-target");
-    container.querySelectorAll(".p1-tab").forEach((t) => {
+    container.querySelectorAll(".inc-tab").forEach((t) => {
       t.classList.remove("ativo");
       t.setAttribute("aria-selected", "false");
     });
-    container.querySelectorAll(".p1-panel").forEach((p) => {
+    container.querySelectorAll(".inc-panel").forEach((p) => {
       p.classList.remove("ativo");
     });
     tab.classList.add("ativo");

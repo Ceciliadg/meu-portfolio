@@ -68,7 +68,7 @@
       <!-- Coluna de Posts (#postmargin) -->
       <section id="postmargin">
         <!-- Project 01: Incident Timeline Generator -->
-        <article class="posts p1-diagnostico">
+        <article class="posts inc-diagnostico">
           <div class="headt">
             <div class="headt-left">
               <span>Incident Timeline Generator</span>
@@ -85,13 +85,13 @@
               exact chronological sequence, and flags notable time gaps above 30 seconds.
             </p>
 
-            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
-              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="itg-demo">Live Interactive Demo</button>
-              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="itg-source">Core Parser Code</button>
+            <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="itg-demo">Live Interactive Demo</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="itg-source">Core Parser Code</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
-            <div id="itg-demo" class="p1-panel ativo" role="tabpanel">
+            <div id="itg-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <textarea id="itgInput" class="demo-textarea" aria-label="Raw log input" placeholder="Paste raw logs with timestamps here..."></textarea>
                 <div class="demo-controls">
@@ -105,8 +105,8 @@
             </div>
 
             <!-- Painel 2: Core Parser Code -->
-            <div id="itg-source" class="p1-panel" role="tabpanel">
-              <pre class="p1-code"><code>const TIMESTAMP_PATTERNS = [
+            <div id="itg-source" class="inc-panel" role="tabpanel">
+              <pre class="inc-code"><code>const TIMESTAMP_PATTERNS = [
   /\[\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\]/,
   /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/,
   /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*UTC)?/i,
@@ -141,7 +141,7 @@ const notable = delta &gt; 30000;</code></pre>
         </article>
 
         <!-- Project 02: Security Log Analyzer -->
-        <article class="posts p1-diagnostico">
+        <article class="posts inc-diagnostico">
           <div class="headt">
             <div class="headt-left">
               <span>Security Log Analyzer</span>
@@ -158,13 +158,13 @@ const notable = delta &gt; 30000;</code></pre>
               off-hours access, and username enumeration.
             </p>
 
-            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
-              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="sla-demo">Live Interactive Demo</button>
-              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="sla-source">Detection Rules Code</button>
+            <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="sla-demo">Live Interactive Demo</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="sla-source">Detection Rules Code</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
-            <div id="sla-demo" class="p1-panel ativo" role="tabpanel">
+            <div id="sla-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <textarea id="slaInput" class="demo-textarea" aria-label="Raw security log input" placeholder="Paste SSH, sudo, or UFW firewall logs here..."></textarea>
                 <div class="demo-controls">
@@ -185,8 +185,8 @@ const notable = delta &gt; 30000;</code></pre>
             </div>
 
             <!-- Painel 2: Detection Rules Code -->
-            <div id="sla-source" class="p1-panel" role="tabpanel">
-              <pre class="p1-code"><code>// 1. Sliding-window Brute Force correlation (5+ failures within 120s per IP)
+            <div id="sla-source" class="inc-panel" role="tabpanel">
+              <pre class="inc-code"><code>// 1. Sliding-window Brute Force correlation (5+ failures within 120s per IP)
 for (let i = 0; i &lt;= sorted.length - 5; i++) {
   const span = sorted[i + 4].time - sorted[i].time;
   if (span &lt;= 120000) alerts.push({ severity: 'high', title: 'Brute Force Attack', ip });
@@ -221,7 +221,7 @@ const allAlerts = [
         </article>
 
         <!-- Project 03: Password Strength Checker -->
-        <article class="posts p1-diagnostico">
+        <article class="posts inc-diagnostico">
           <div class="headt">
             <div class="headt-left">
               <span>Password Strength Checker</span>
@@ -237,13 +237,13 @@ const allAlerts = [
               time-to-crack from throttled online attacks up to nation-state GPU clusters.
             </p>
 
-            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
-              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="pw-demo">Live Interactive Demo</button>
-              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="pw-source">Entropy &amp; Crack-Time Code</button>
+            <div class="inc-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="inc-tab ativo" role="tab" aria-selected="true" data-target="pw-demo">Live Interactive Demo</button>
+              <button type="button" class="inc-tab" role="tab" aria-selected="false" data-target="pw-source">Entropy &amp; Crack-Time Code</button>
             </div>
 
             <!-- Painel 1: Live Interactive Demo -->
-            <div id="pw-demo" class="p1-panel ativo" role="tabpanel">
+            <div id="pw-demo" class="inc-panel ativo" role="tabpanel">
               <div class="demo-sandbox">
                 <div class="pw-input-row">
                   <input type="text" id="pwDemoInput" class="pw-input" aria-label="Password to analyze" placeholder="Type any password to test locally..." autocomplete="off" spellcheck="false" />
@@ -283,8 +283,8 @@ const allAlerts = [
             </div>
 
             <!-- Painel 2: Entropy & Crack-Time Code -->
-            <div id="pw-source" class="p1-panel" role="tabpanel">
-              <pre class="p1-code"><code>function calcEntropy(pw) {
+            <div id="pw-source" class="inc-panel" role="tabpanel">
+              <pre class="inc-code"><code>function calcEntropy(pw) {
   let charsetSize = 0;
   if (/[a-z]/.test(pw)) charsetSize += 26;
   if (/[A-Z]/.test(pw)) charsetSize += 26;
@@ -452,7 +452,7 @@ function crackSeconds(entropy, guessesPerSecond) {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") renderTimeline();
       });
 
-      // Preload sample out-of-order P1 logs so visitors immediately see it working live
+      // Preload sample out-of-order incident logs so visitors immediately see it working live
       inputEl.value = SAMPLE_LOGS;
       renderTimeline();
     })();

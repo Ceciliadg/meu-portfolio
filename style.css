@@ -589,8 +589,8 @@ header.od-header {
   text-align: justify;
 }
 
-/* ===== P1 INCIDENT PLAYBOOK (Timeline + Diagnostic Tabs + Code) ===== */
-.p1-steps {
+/* ===== INCIDENT HANDOVER PLAYBOOK (Timeline + Diagnostic Tabs + Code) ===== */
+.inc-steps {
   list-style: none;
   margin: 14px 0;
   padding: 0;
@@ -599,7 +599,7 @@ header.od-header {
   gap: 14px;
 }
 
-.p1-steps > li {
+.inc-steps > li {
   position: relative;
   padding-left: 16px;
   border-left: 2px solid var(--borders);
@@ -608,7 +608,7 @@ header.od-header {
   -webkit-hyphens: auto;
 }
 
-.p1-step-title {
+.inc-step-title {
   display: block;
   font-family: var(--font-serif);
   font-weight: 700;
@@ -617,14 +617,14 @@ header.od-header {
   margin-bottom: 4px;
 }
 
-.p1-tabs {
+.inc-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin: 10px 0 8px;
 }
 
-.p1-tab {
+.inc-tab {
   padding: 4px 12px;
   font-family: var(--font-sans);
   font-size: 11.5px;
@@ -638,27 +638,27 @@ header.od-header {
   transition: 0.2s ease;
 }
 
-.p1-tab:hover {
+.inc-tab:hover {
   color: var(--post-title);
   border-color: var(--accent-2);
 }
 
-.p1-tab.ativo {
+.inc-tab.ativo {
   background: var(--accent-1);
   color: var(--accent-text);
   border-color: var(--accent-1);
 }
 
-.p1-panel {
+.inc-panel {
   display: none;
   margin-top: 6px;
 }
 
-.p1-panel.ativo {
+.inc-panel.ativo {
   display: block;
 }
 
-.p1-code {
+.inc-code {
   margin: 6px 0 8px;
   padding: 11px 14px;
   background: #1d262a;
@@ -673,12 +673,12 @@ header.od-header {
   white-space: pre;
 }
 
-[data-theme="dark"] .p1-code {
+[data-theme="dark"] .inc-code {
   background: #111619;
   border-color: #2a353b;
 }
 
-.p1-note {
+.inc-note {
   font-size: 13px;
   color: var(--text);
   margin-top: 4px;
