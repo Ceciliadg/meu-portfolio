@@ -1431,6 +1431,125 @@ main > footer {
   margin-top: 4px;
 }
 
+/* Password Strength Checker Live Demo */
+.pw-input-row {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.pw-input {
+  width: 100%;
+  background: #1e2532;
+  border: 1px solid #2d3748;
+  color: #e2e8f0;
+  font-family: Consolas, monospace;
+  font-size: 13.5px;
+  padding: 9px 58px 9px 12px;
+  outline: none;
+  letter-spacing: 0.5px;
+}
+
+.pw-input:focus {
+  border-color: #6d98a1;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pw-meter-bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.pw-seg {
+  flex: 1;
+  height: 5px;
+  background: #252e3d;
+  transition: background 0.25s ease;
+}
+
+.pw-meter.sc-0 .pw-seg:nth-child(1)    { background: #f56565; }
+.pw-meter.sc-1 .pw-seg:nth-child(-n+2) { background: #ed8936; }
+.pw-meter.sc-2 .pw-seg:nth-child(-n+3) { background: #ecc94b; }
+.pw-meter.sc-3 .pw-seg:nth-child(-n+4) { background: #48bb78; }
+.pw-meter.sc-4 .pw-seg                 { background: #38a169; }
+
+.pw-meter-info {
+  display: flex;
+  justify-content: space-between;
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  margin-bottom: 10px;
+}
+
+.pw-meter.sc-0 .pw-lbl { color: #f56565; font-weight: 700; }
+.pw-meter.sc-1 .pw-lbl { color: #ed8936; font-weight: 700; }
+.pw-meter.sc-2 .pw-lbl { color: #ecc94b; font-weight: 700; }
+.pw-meter.sc-3 .pw-lbl { color: #48bb78; font-weight: 700; }
+.pw-meter.sc-4 .pw-lbl { color: #38a169; font-weight: 700; }
+
+.pw-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 12px;
+  margin-bottom: 12px;
+}
+
+.pw-chk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.pw-chk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #334155;
+  flex-shrink: 0;
+}
+
+.pw-chk.pass { color: #86efac; }
+.pw-chk.pass .pw-chk-dot { background: #48bb78; }
+
+.pw-cracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  background: #0f141d;
+  border: 1px solid #263040;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+
+.pw-crack-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+.pw-crack-sc { color: #94a3b8; }
+.pw-crack-val { font-family: Consolas, monospace; font-weight: 600; }
+.pw-crack-val.instant { color: #f56565; }
+.pw-crack-val.fast    { color: #ed8936; }
+.pw-crack-val.medium  { color: #ecc94b; }
+.pw-crack-val.strong  { color: #48bb78; }
+
 /* ===== RESPONSIVO (Tablet & Mobile) ===== */
 @media screen and (max-width: 860px) {
   main {
@@ -1545,5 +1664,9 @@ main > footer {
   }
   .sla-summary {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .pw-checks,
+  .pw-cracks {
+    grid-template-columns: 1fr;
   }
 }

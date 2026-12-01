@@ -219,6 +219,97 @@ const allAlerts = [
             <div class="pright">Threat Detection · Auth &amp; Firewall Logs</div>
           </div>
         </article>
+
+        <!-- Project 03: Password Strength Checker -->
+        <article class="posts p1-diagnostico">
+          <div class="headt">
+            <div class="headt-left">
+              <span>Password Strength Checker</span>
+            </div>
+            <span class="headt-badge">Cybersecurity · Entropy &amp; Cryptanalysis</span>
+          </div>
+
+          <div class="body text">
+            <p>
+              Real-time client-side password security analyzer that computes bit-entropy
+              across character pools, detects structural weaknesses (breached dictionary
+              entries, keyboard walks, and cyclic repetitions), and models expected
+              time-to-crack from throttled online attacks up to nation-state GPU clusters.
+            </p>
+
+            <div class="p1-tabs" role="tablist" style="margin-top: 14px;">
+              <button type="button" class="p1-tab ativo" role="tab" aria-selected="true" data-target="pw-demo">Live Interactive Demo</button>
+              <button type="button" class="p1-tab" role="tab" aria-selected="false" data-target="pw-source">Entropy &amp; Crack-Time Code</button>
+            </div>
+
+            <!-- Painel 1: Live Interactive Demo -->
+            <div id="pw-demo" class="p1-panel ativo" role="tabpanel">
+              <div class="demo-sandbox">
+                <div class="pw-input-row">
+                  <input type="text" id="pwDemoInput" class="pw-input" aria-label="Password to analyze" placeholder="Type any password to test locally..." autocomplete="off" spellcheck="false" />
+                  <button type="button" id="pwDemoToggle" class="pw-toggle">hide</button>
+                </div>
+
+                <div class="demo-controls" style="margin-top: 0;">
+                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="qwerty123">Weak Sample</button>
+                  <button type="button" class="demo-btn demo-btn-sec" data-pw-sample="Summer2026!">Medium Sample</button>
+                  <button type="button" class="demo-btn demo-btn-primary" data-pw-sample="C3c!lia#Sec_UFRGS$92">Strong Sample</button>
+                </div>
+
+                <div id="pwDemoMeter" class="pw-meter">
+                  <div class="pw-meter-bars">
+                    <div class="pw-seg"></div><div class="pw-seg"></div><div class="pw-seg"></div><div class="pw-seg"></div><div class="pw-seg"></div>
+                  </div>
+                  <div class="pw-meter-info">
+                    <span class="pw-lbl" id="pwDemoLabel">-</span>
+                    <span id="pwDemoEntropy" style="color:#94a3b8;"></span>
+                  </div>
+                </div>
+
+                <div class="pw-checks">
+                  <div class="pw-chk" id="pwc-length"><span class="pw-chk-dot"></span>12+ characters</div>
+                  <div class="pw-chk" id="pwc-upper"><span class="pw-chk-dot"></span>Uppercase letters</div>
+                  <div class="pw-chk" id="pwc-lower"><span class="pw-chk-dot"></span>Lowercase letters</div>
+                  <div class="pw-chk" id="pwc-digits"><span class="pw-chk-dot"></span>Numbers</div>
+                  <div class="pw-chk" id="pwc-special"><span class="pw-chk-dot"></span>Special characters</div>
+                  <div class="pw-chk" id="pwc-norepeat"><span class="pw-chk-dot"></span>No repeated patterns</div>
+                  <div class="pw-chk" id="pwc-nocommon"><span class="pw-chk-dot"></span>Not a common password</div>
+                  <div class="pw-chk" id="pwc-nokeyboard"><span class="pw-chk-dot"></span>No keyboard walks</div>
+                </div>
+
+                <div id="pwDemoIssues" class="sla-alerts"></div>
+                <div id="pwDemoCracks" class="pw-cracks"></div>
+              </div>
+            </div>
+
+            <!-- Painel 2: Entropy & Crack-Time Code -->
+            <div id="pw-source" class="p1-panel" role="tabpanel">
+              <pre class="p1-code"><code>function calcEntropy(pw) {
+  let charsetSize = 0;
+  if (/[a-z]/.test(pw)) charsetSize += 26;
+  if (/[A-Z]/.test(pw)) charsetSize += 26;
+  if (/[0-9]/.test(pw)) charsetSize += 10;
+  if (/[^a-zA-Z0-9]/.test(pw)) charsetSize += 32;
+  return charsetSize ? Math.floor(pw.length * Math.log2(charsetSize)) : 0;
+}
+
+// Expected brute-force time across attacker hardware tiers (1K/s -&gt; 100B/s)
+function crackSeconds(entropy, guessesPerSecond) {
+  return Math.pow(2, entropy) / (2 * guessesPerSecond);
+}</code></pre>
+            </div>
+
+            <div class="proj-links">
+              <a href="projects/password-checker/index.html" target="_blank" rel="noopener" class="botao">Open Fullscreen App ↗</a>
+              <a href="https://github.com/Ceciliadg/meu-portfolio/tree/main/projects/password-checker" target="_blank" rel="noopener" class="botao botao-secundario">View Source on GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="permalink">
+            <div class="pleft">Project · 03</div>
+            <div class="pright">Entropy Modeling · Client-Side Security</div>
+          </div>
+        </article>
       </section>
     </div>
   </main>
@@ -600,6 +691,151 @@ const allAlerts = [
 
       slaInput.value = SAMPLE_SEC_LOG;
       runSla();
+    })();
+
+    // ===== Project 03: Password Strength Checker Live Demo =====
+    (function () {
+      const COMMON_PWS = new Set([
+        "password","password1","password123","123456","12345678","1234567890",
+        "qwerty","qwerty123","abc123","letmein","welcome","admin","admin123",
+        "iloveyou","monkey","dragon","master","sunshine","passw0rd","p@ssword",
+        "p@ssw0rd","password!","password1!","changeme","test","test123","guest"
+      ]);
+      const KB_WALKS = [
+        "qwerty","qwertyuiop","asdfgh","asdfghjkl","zxcvbn","zxcvbnm",
+        "1234567890","0987654321","qazwsx","wsxedc","edcrfv","password","abc","abcd"
+      ];
+
+      const pwInput = document.getElementById("pwDemoInput");
+      const pwToggle = document.getElementById("pwDemoToggle");
+      const pwMeter = document.getElementById("pwDemoMeter");
+      const pwLabel = document.getElementById("pwDemoLabel");
+      const pwEntropy = document.getElementById("pwDemoEntropy");
+      const pwIssues = document.getElementById("pwDemoIssues");
+      const pwCracks = document.getElementById("pwDemoCracks");
+      if (!pwInput || !pwMeter) return;
+
+      function calcEnt(pw) {
+        let pool = 0;
+        if (/[a-z]/.test(pw)) pool += 26;
+        if (/[A-Z]/.test(pw)) pool += 26;
+        if (/[0-9]/.test(pw)) pool += 10;
+        if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
+        return pool ? Math.floor(pw.length * Math.log2(pool)) : 0;
+      }
+
+      function hasRepeat(pw) {
+        if (/(.)\1{2,}/.test(pw)) return true;
+        if (pw.length >= 6) {
+          for (let len = 2; len <= Math.floor(pw.length / 2); len++) {
+            const rep = pw.slice(0, len).repeat(Math.ceil(pw.length / len)).slice(0, pw.length);
+            if (rep === pw) return true;
+          }
+        }
+        return false;
+      }
+
+      function fmtCrack(s) {
+        if (s < 1) return { t: "< 1 second", c: "instant" };
+        if (s < 60) return { t: `${Math.round(s)}s`, c: "instant" };
+        if (s < 3600) return { t: `${Math.round(s / 60)} min`, c: "fast" };
+        if (s < 86400) return { t: `${Math.round(s / 3600)} hours`, c: "fast" };
+        if (s < 2592000) return { t: `${Math.round(s / 86400)} days`, c: "medium" };
+        if (s < 31536000) return { t: `${Math.round(s / 2592000)} months`, c: "medium" };
+        if (s < 3153600000) return { t: `${Math.round(s / 31536000)} years`, c: "strong" };
+        return { t: "centuries+", c: "strong" };
+      }
+
+      function evalPw() {
+        const pw = pwInput.value;
+        if (!pw) {
+          pwMeter.className = "pw-meter";
+          pwLabel.textContent = "-";
+          pwEntropy.textContent = "";
+          pwIssues.innerHTML = '<div class="itg-empty">Type a password above or click a sample button.</div>';
+          pwCracks.style.display = "none";
+          ["length","upper","lower","digits","special","norepeat","nocommon","nokeyboard"].forEach((k) => {
+            document.getElementById("pwc-" + k).className = "pw-chk";
+          });
+          return;
+        }
+
+        const ent = calcEnt(pw);
+        const common = COMMON_PWS.has(pw.toLowerCase());
+        const kb = KB_WALKS.some((w) => pw.toLowerCase().includes(w));
+        const rep = hasRepeat(pw);
+
+        const checks = {
+          length: pw.length >= 12,
+          upper: /[A-Z]/.test(pw),
+          lower: /[a-z]/.test(pw),
+          digits: /[0-9]/.test(pw),
+          special: /[^a-zA-Z0-9]/.test(pw),
+          norepeat: !rep,
+          nocommon: !common,
+          nokeyboard: !kb
+        };
+
+        Object.entries(checks).forEach(([k, v]) => {
+          document.getElementById("pwc-" + k).className = "pw-chk" + (v ? " pass" : "");
+        });
+
+        let score = 0;
+        if (!common && !kb) {
+          const passed = Object.values(checks).filter(Boolean).length;
+          if (ent >= 80 && passed >= 7) score = 4;
+          else if (ent >= 60 && passed >= 5) score = 3;
+          else if (ent >= 40 && passed >= 3) score = 2;
+          else if (ent >= 20) score = 1;
+        }
+
+        const labels = ["Very Weak", "Weak", "Fair", "Strong", "Very Strong"];
+        pwMeter.className = `pw-meter sc-${score}`;
+        pwLabel.textContent = labels[score];
+        pwEntropy.textContent = `${ent} bits entropy`;
+
+        const issues = [];
+        if (common) issues.push({ sev: "high", title: "Breached dictionary password", why: "Appears in common breach wordlists and cracks instantaneously." });
+        if (kb) issues.push({ sev: "high", title: "Keyboard walk pattern", why: "Sequential keys (e.g., qwerty, 1234) are tested first in rule-based attacks." });
+        if (rep) issues.push({ sev: "high", title: "Repeating character sequence", why: "Repeated sequences drastically reduce effective search space." });
+        if (pw.length < 12) issues.push({ sev: pw.length < 8 ? "high" : "medium", title: `Short length (${pw.length} chars)`, why: "12+ characters recommended to resist modern GPU brute-forcing." });
+        if (!checks.special) issues.push({ sev: "low", title: "No special symbols", why: "Adding symbols expands the character pool from 62 to 94." });
+
+        pwIssues.innerHTML = issues.length === 0
+          ? '<div class="sla-alert sev-low"><div class="sla-title" style="color:#86efac;">Strong password: all 8 security checks passed.</div></div>'
+          : issues.map((i) => `<div class="sla-alert sev-${i.sev}"><div class="sla-head"><span class="sla-badge sev-${i.sev}">${i.sev}</span><span class="sla-title">${i.title}</span></div><div class="sla-why" style="margin-bottom:0;">${i.why}</div></div>`).join("");
+
+        const effEnt = common ? 0 : (kb ? 10 : ent);
+        const tiers = [
+          { n: "Online attack (1K/s)", g: 1e3 },
+          { n: "Offline hash (1M/s)", g: 1e6 },
+          { n: "GPU bcrypt (100M/s)", g: 1e8 },
+          { n: "Nation-state GPU (100B/s)", g: 1e11 }
+        ];
+        pwCracks.style.display = "grid";
+        pwCracks.innerHTML = tiers.map((t) => {
+          const r = fmtCrack(Math.pow(2, effEnt) / (2 * t.g));
+          return `<div class="pw-crack-row"><span class="pw-crack-sc">${t.n}</span><span class="pw-crack-val ${r.c}">${r.t}</span></div>`;
+        }).join("");
+      }
+
+      pwInput.addEventListener("input", evalPw);
+      pwToggle.addEventListener("click", () => {
+        const hidden = pwInput.type === "password";
+        pwInput.type = hidden ? "text" : "password";
+        pwToggle.textContent = hidden ? "hide" : "show";
+      });
+      document.querySelectorAll("[data-pw-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pwInput.type = "text";
+          pwToggle.textContent = "hide";
+          pwInput.value = btn.getAttribute("data-pw-sample");
+          evalPw();
+        });
+      });
+
+      pwInput.value = "Summer2026!";
+      evalPw();
     })();
   </script>
 </body>

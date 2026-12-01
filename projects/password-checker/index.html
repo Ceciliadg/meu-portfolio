@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Checker · Cecília Duarte Garcia</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a0d14;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      border-bottom: 1px solid #1e2330;
+      padding-bottom: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    header h1 span { color: #4f8ef7; }
+
+    header p {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .back-link {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-decoration: none;
+      border: 1px solid #1e2330;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .back-link:hover {
+      color: #f8fafc;
+      border-color: #4f8ef7;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #111827;
+      border: 1px solid #1e2330;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      padding: 0.85rem 3.8rem 0.85rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    input:focus { border-color: #4f8ef7; }
+
+    .toggle-btn {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem;
+    }
+
+    .toggle-btn:hover { color: #cbd5e1; }
+
+    .preset-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: -0.7rem;
+    }
+
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e2330;
+      color: #94a3b8;
+      border-radius: 6px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: #4f8ef7;
+      color: #f8fafc;
+    }
+
+    /* Strength meter */
+    .meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .meter-bar-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .meter-segment {
+      flex: 1;
+      height: 5px;
+      border-radius: 3px;
+      background: #1e2330;
+      transition: background 0.3s;
+    }
+
+    .meter-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .meter-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      transition: color 0.3s;
+    }
+
+    .meter-entropy {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Score colors */
+    .score-0 .meter-segment:nth-child(1)     { background: #f56565; }
+    .score-1 .meter-segment:nth-child(-n+2)  { background: #ed8936; }
+    .score-2 .meter-segment:nth-child(-n+3)  { background: #ecc94b; }
+    .score-3 .meter-segment:nth-child(-n+4)  { background: #48bb78; }
+    .score-4 .meter-segment                  { background: #38a169; }
+
+    .score-0 .meter-label { color: #f56565; }
+    .score-1 .meter-label { color: #ed8936; }
+    .score-2 .meter-label { color: #ecc94b; }
+    .score-3 .meter-label { color: #48bb78; }
+    .score-4 .meter-label { color: #38a169; }
+
+    /* Checks */
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: #4a5568;
+      transition: color 0.2s;
+    }
+
+    .check-item.pass { color: #48bb78; }
+    .check-item.fail { color: #64748b; }
+
+    .check-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2d3748;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .check-item.pass .check-dot { background: #48bb78; }
+
+    /* Issues */
+    .issues {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .issue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: #111827;
+      border: 1px solid #1e2330;
+      border-radius: 6px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.82rem;
+    }
+
+    .issue-high   { border-left: 3px solid #f56565; }
+    .issue-medium { border-left: 3px solid #ed8936; }
+    .issue-low    { border-left: 3px solid #48bb78; }
+
+    .issue-text { color: #94a3b8; line-height: 1.5; }
+    .issue-text strong { color: #f1f5f9; display: block; margin-bottom: 0.1rem; }
+
+    /* Crack time */
+    .crack-time {
+      background: #111827;
+      border: 1px solid #1e2330;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+
+    .crack-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 0.75rem;
+    }
+
+    .crack-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1.2rem;
+    }
+
+    .crack-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #1e2330;
+    }
+
+    .crack-scenario { color: #94a3b8; }
+    .crack-value { font-family: 'Courier New', monospace; color: #e2e8f0; font-size: 0.78rem; font-weight: 600; }
+    .crack-value.instant { color: #f56565; }
+    .crack-value.fast    { color: #ed8936; }
+    .crack-value.medium  { color: #ecc94b; }
+    .crack-value.strong  { color: #48bb78; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #475569;
+      font-size: 0.85rem;
+      border: 1px dashed #1e2330;
+      border-radius: 8px;
+    }
+
+    .privacy-note {
+      font-size: 0.75rem;
+      color: #475569;
+      text-align: center;
+    }
+
+    .privacy-note span { color: #94a3b8; }
+
+    @media (max-width: 600px) {
+      body { padding: 1.2rem; }
+      .checks, .crack-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Password <span>Strength Checker</span></h1>
+    <p>Real-time analysis based on charset entropy, pattern detection, and offline GPU attack models.</p>
+  </div>
+  <a href="../../portfolio.html" class="back-link">← Back to Portfolio</a>
+</header>
+
+<div class="container">
+
+  <div class="input-wrap">
+    <input type="password" id="pwInput" placeholder="Enter a password to analyze..." autocomplete="off" spellcheck="false" oninput="analyze()" />
+    <button class="toggle-btn" onclick="toggleVisibility()" id="toggleBtn">show</button>
+  </div>
+
+  <div class="preset-row">
+    <button class="preset-btn" type="button" onclick="tryPreset('qwerty123')">Test Weak Pattern</button>
+    <button class="preset-btn" type="button" onclick="tryPreset('Summer2026!')">Test Medium Password</button>
+    <button class="preset-btn" type="button" onclick="tryPreset('C3c!lia#Sec_UFRGS$92')">Test Strong Password</button>
+  </div>
+
+  <div class="meter-wrap" id="meterWrap">
+    <div class="meter-bar-row" id="meterBar">
+      <div class="meter-segment"></div>
+      <div class="meter-segment"></div>
+      <div class="meter-segment"></div>
+      <div class="meter-segment"></div>
+      <div class="meter-segment"></div>
+    </div>
+    <div class="meter-label-row">
+      <span class="meter-label" id="meterLabel">-</span>
+      <span class="meter-entropy" id="meterEntropy"></span>
+    </div>
+  </div>
+
+  <div class="checks" id="checks">
+    <div class="check-item" id="chk-length"><div class="check-dot"></div>12+ characters</div>
+    <div class="check-item" id="chk-upper"><div class="check-dot"></div>Uppercase letters</div>
+    <div class="check-item" id="chk-lower"><div class="check-dot"></div>Lowercase letters</div>
+    <div class="check-item" id="chk-digits"><div class="check-dot"></div>Numbers</div>
+    <div class="check-item" id="chk-special"><div class="check-dot"></div>Special characters</div>
+    <div class="check-item" id="chk-norepeat"><div class="check-dot"></div>No repeated patterns</div>
+    <div class="check-item" id="chk-nocommon"><div class="check-dot"></div>Not a common password</div>
+    <div class="check-item" id="chk-nokeyboard"><div class="check-dot"></div>No keyboard walks</div>
+  </div>
+
+  <div class="issues" id="issues">
+    <div class="empty-state">Start typing to analyze your password</div>
+  </div>
+
+  <div class="crack-time" id="crackSection" style="display:none">
+    <div class="crack-title">Estimated Time to Crack</div>
+    <div class="crack-grid" id="crackGrid"></div>
+  </div>
+
+  <div class="privacy-note"><span>All analysis runs locally in your browser.</span> Your password is never sent anywhere.</div>
+
+</div>
+
+<script>
+  const COMMON_PASSWORDS = new Set([
+    'password','password1','password123','123456','12345678','1234567890',
+    'qwerty','qwerty123','abc123','letmein','welcome','admin','admin123',
+    'iloveyou','monkey','dragon','master','sunshine','princess','football',
+    'shadow','superman','michael','jennifer','hunter','baseball','trustno1',
+    'passw0rd','p@ssword','p@ssw0rd','password!','password1!','changeme',
+    'test','test123','guest','user','login','access',
+  ]);
+
+  const KEYBOARD_WALKS = [
+    'qwerty','qwertyuiop','asdfgh','asdfghjkl','zxcvbn','zxcvbnm',
+    '1234567890','0987654321','qazwsx','wsxedc','edcrfv',
+    'password','abc','abcd','abcde','abcdef',
+  ];
+
+  function toggleVisibility() {
+    const input = document.getElementById('pwInput');
+    const btn = document.getElementById('toggleBtn');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = 'hide';
+    } else {
+      input.type = 'password';
+      btn.textContent = 'show';
+    }
+  }
+
+  function tryPreset(sample) {
+    const input = document.getElementById('pwInput');
+    const btn = document.getElementById('toggleBtn');
+    input.type = 'text';
+    btn.textContent = 'hide';
+    input.value = sample;
+    analyze();
+  }
+
+  function calcEntropy(pw) {
+    let charsetSize = 0;
+    if (/[a-z]/.test(pw)) charsetSize += 26;
+    if (/[A-Z]/.test(pw)) charsetSize += 26;
+    if (/[0-9]/.test(pw)) charsetSize += 10;
+    if (/[^a-zA-Z0-9]/.test(pw)) charsetSize += 32;
+    if (charsetSize === 0) return 0;
+    return Math.floor(pw.length * Math.log2(charsetSize));
+  }
+
+  function hasKeyboardWalk(pw) {
+    const lower = pw.toLowerCase();
+    return KEYBOARD_WALKS.some(walk => lower.includes(walk));
+  }
+
+  function hasRepeatingPattern(pw) {
+    if (/(.)\1{2,}/.test(pw)) return true;
+    if (pw.length >= 6) {
+      const half = Math.floor(pw.length / 2);
+      for (let len = 2; len <= half; len++) {
+        const chunk = pw.slice(0, len);
+        const repeated = chunk.repeat(Math.ceil(pw.length / len)).slice(0, pw.length);
+        if (repeated === pw) return true;
+      }
+    }
+    return false;
+  }
+
+  function isCommon(pw) {
+    return COMMON_PASSWORDS.has(pw.toLowerCase());
+  }
+
+  function formatCrackTime(seconds) {
+    if (seconds < 1)          return { label: '< 1 second', cls: 'instant' };
+    if (seconds < 60)         return { label: `${Math.round(seconds)}s`, cls: 'instant' };
+    if (seconds < 3600)       return { label: `${Math.round(seconds / 60)} min`, cls: 'fast' };
+    if (seconds < 86400)      return { label: `${Math.round(seconds / 3600)} hours`, cls: 'fast' };
+    if (seconds < 2592000)    return { label: `${Math.round(seconds / 86400)} days`, cls: 'medium' };
+    if (seconds < 31536000)   return { label: `${Math.round(seconds / 2592000)} months`, cls: 'medium' };
+    if (seconds < 3153600000) return { label: `${Math.round(seconds / 31536000)} years`, cls: 'strong' };
+    return { label: 'centuries+', cls: 'strong' };
+  }
+
+  function crackSeconds(entropy, guessesPerSecond) {
+    return Math.pow(2, entropy) / (2 * guessesPerSecond);
+  }
+
+  function analyze() {
+    const pw = document.getElementById('pwInput').value;
+    const meterWrap = document.getElementById('meterWrap');
+    const meterLabel = document.getElementById('meterLabel');
+    const meterEntropy = document.getElementById('meterEntropy');
+    const issuesEl = document.getElementById('issues');
+    const crackSection = document.getElementById('crackSection');
+    const crackGrid = document.getElementById('crackGrid');
+
+    if (!pw) {
+      meterWrap.className = 'meter-wrap';
+      meterLabel.textContent = '-';
+      meterEntropy.textContent = '';
+      issuesEl.innerHTML = '<div class="empty-state">Start typing to analyze your password</div>';
+      crackSection.style.display = 'none';
+      setAllChecks(false);
+      return;
+    }
+
+    const entropy = calcEntropy(pw);
+    const common = isCommon(pw);
+    const keyboardWalk = hasKeyboardWalk(pw);
+    const repeating = hasRepeatingPattern(pw);
+
+    const checks = {
+      length:     pw.length >= 12,
+      upper:      /[A-Z]/.test(pw),
+      lower:      /[a-z]/.test(pw),
+      digits:     /[0-9]/.test(pw),
+      special:    /[^a-zA-Z0-9]/.test(pw),
+      norepeat:   !repeating,
+      nocommon:   !common,
+      nokeyboard: !keyboardWalk,
+    };
+
+    Object.entries(checks).forEach(([key, pass]) => {
+      const el = document.getElementById(`chk-${key}`);
+      el.className = `check-item ${pass ? 'pass' : 'fail'}`;
+    });
+
+    let score = 0;
+    if (common || keyboardWalk) {
+      score = 0;
+    } else {
+      const passCount = Object.values(checks).filter(Boolean).length;
+      if (entropy >= 80 && passCount >= 7) score = 4;
+      else if (entropy >= 60 && passCount >= 5) score = 3;
+      else if (entropy >= 40 && passCount >= 3) score = 2;
+      else if (entropy >= 20) score = 1;
+      else score = 0;
+    }
+
+    const labels = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+    meterWrap.className = `meter-wrap score-${score}`;
+    meterLabel.textContent = labels[score];
+    meterEntropy.textContent = `${entropy} bits entropy`;
+
+    const issues = [];
+
+    if (common) {
+      issues.push({
+        sev: 'high',
+        title: 'Common password',
+        desc: 'This password appears in known breach databases and will be cracked instantly by dictionary attacks.',
+      });
+    }
+
+    if (keyboardWalk) {
+      issues.push({
+        sev: 'high',
+        title: 'Keyboard pattern detected',
+        desc: 'Sequences like "qwerty" or "123456" are among the first patterns tried in any attack.',
+      });
+    }
+
+    if (repeating) {
+      issues.push({
+        sev: 'high',
+        title: 'Repeating pattern',
+        desc: 'Repeated characters or sequences (e.g. "aaa", "abcabc") significantly reduce effective entropy.',
+      });
+    }
+
+    if (pw.length < 8) {
+      issues.push({
+        sev: 'high',
+        title: 'Too short',
+        desc: `${pw.length} characters. Modern GPUs can brute-force short passwords in seconds. Use at least 12.`,
+      });
+    } else if (pw.length < 12) {
+      issues.push({
+        sev: 'medium',
+        title: 'Short password',
+        desc: `${pw.length} characters. 12+ is recommended. Each extra character multiplies the search space exponentially.`,
+      });
+    }
+
+    if (!checks.upper || !checks.lower) {
+      issues.push({
+        sev: 'medium',
+        title: 'Missing case variety',
+        desc: 'Using both uppercase and lowercase letters increases the character set from 26 to 52.',
+      });
+    }
+
+    if (!checks.digits && !checks.special) {
+      issues.push({
+        sev: 'medium',
+        title: 'No numbers or special characters',
+        desc: 'Adding numbers and symbols expands the character set and raises entropy significantly.',
+      });
+    } else if (!checks.special) {
+      issues.push({
+        sev: 'low',
+        title: 'No special characters',
+        desc: 'Adding symbols (!@#$%^&*) expands the charset from ~62 to ~94 characters.',
+      });
+    }
+
+    if (issues.length === 0 && score >= 3) {
+      issuesEl.innerHTML = `
+        <div style="text-align:center;padding:1rem;color:#48bb78;font-size:0.85rem;border:1px solid #14532d;border-radius:8px;background:#052e16;">
+          No major issues detected. This is a strong password.
+        </div>`;
+    } else {
+      const sevOrder = { high: 0, medium: 1, low: 2 };
+      issues.sort((a, b) => sevOrder[a.sev] - sevOrder[b.sev]);
+      issuesEl.innerHTML = issues.map(i => `
+        <div class="issue-item issue-${i.sev}">
+          <div class="issue-text">
+            <strong>${escapeHtml(i.title)}</strong>
+            ${escapeHtml(i.desc)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const effectiveEntropy = common ? 0 : (keyboardWalk ? 10 : entropy);
+    const scenarios = [
+      { label: 'Online attack (1K/s)',        gps: 1e3 },
+      { label: 'Offline slow hash (1M/s)',    gps: 1e6 },
+      { label: 'GPU cluster bcrypt (100M/s)', gps: 1e8 },
+      { label: 'Nation-state GPU (100B/s)',   gps: 1e11 },
+    ];
+
+    crackGrid.innerHTML = scenarios.map(s => {
+      const secs = crackSeconds(effectiveEntropy, s.gps);
+      const { label: timeLabel, cls } = formatCrackTime(secs);
+      return `
+        <div class="crack-row">
+          <span class="crack-scenario">${s.label}</span>
+          <span class="crack-value ${cls}">${timeLabel}</span>
+        </div>`;
+    }).join('');
+
+    crackSection.style.display = 'block';
+  }
+
+  function setAllChecks(pass) {
+    ['length','upper','lower','digits','special','norepeat','nocommon','nokeyboard'].forEach(key => {
+      const el = document.getElementById(`chk-${key}`);
+      el.className = `check-item ${pass ? 'pass' : 'fail'}`;
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+</script>
+
+</body>
+</html>
